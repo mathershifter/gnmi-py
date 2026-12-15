@@ -7,7 +7,7 @@ import json
 
 from click.testing import CliRunner
 
-from gnmi.cli import cli, format_version, load_rc
+from gnmi.cli import _build_tls_config, cli, format_version, load_rc
 from gnmi._env import env
 
 # ---------------------------------------------------------------------------
@@ -38,6 +38,17 @@ def test_top_level_help_lists_subcommands():
     assert result.exit_code == 0
     for cmd in ("capabilities", "get", "subscribe"):
         assert cmd in result.output
+    assert "--tls-trust-server" in result.output
+    assert "--tls-get-target-certificate" not in result.output
+    assert "--tls-no-verify" not in result.output
+
+
+def test_tls_trust_server_config_enables_fetch_and_trust():
+    tls = _build_tls_config("", "", "", trust_server=True)
+
+    assert tls is not None
+    assert tls.get_server_cert is True
+    assert tls.no_verify is True
 
 
 def test_subscribe_help_documents_streaming_options():

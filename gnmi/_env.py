@@ -18,11 +18,10 @@ class Env:
     GNMIP_DEBUG_GRPC: bool = False
     GNMIP_INSECURE: bool = False
     GNMIP_HOST_OVERRIDE: str = ""
-    GNMIP_TLS_GET_TARGET_CERTIFICATE: bool = False
     GNMIP_TLS_CA: str = ""
     GNMIP_TLS_CERT: str = ""
     GNMIP_TLS_KEY: str = ""
-    GNMIP_TLS_NO_VERIFY: bool = False
+    GNMIP_TLS_TRUST_SERVER: bool = False
     GNMIP_FORMAT: str = "pretty"
 
 

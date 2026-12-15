@@ -38,8 +38,7 @@ Global flags (before the subcommand):
 | `--insecure` | skip TLS (plaintext gRPC) |
 | `--tls-ca PATH` | CA cert to validate the target |
 | `--tls-cert PATH` / `--tls-key PATH` | client cert / key (mTLS) |
-| `--tls-get-target-certificate` | early-validate the target cert before opening the gRPC channel |
-| `--tls-no-verify` | disable TLS certificate verification |
+| `--tls-trust-server` | fetch and trust the current server certificate without prompting; it is not pinned between connections (lab use) |
 | `--host-override HOST` | override the gRPC SNI / authority |
 | `-u USER` / `-p PASS` | username / password metadata |
 | `-j` / `--json` | shorthand for `--format json` |

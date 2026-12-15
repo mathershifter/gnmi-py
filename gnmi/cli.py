@@ -79,7 +79,7 @@ def load_rc() -> dict:
 
 
 def _build_tls_config(
-    ca: str, cert: str, key: str, get_target_certs: bool, no_verify: bool
+    ca: str, cert: str, key: str, trust_server: bool
 ) -> TLSConfig | None:
     ca_cert = client_cert = client_key = None
 
@@ -97,8 +97,8 @@ def _build_tls_config(
         ca_cert=ca_cert,
         client_cert=client_cert,
         client_key=client_key,
-        get_server_cert=get_target_certs,
-        no_verify=no_verify,
+        get_server_cert=trust_server,
+        no_verify=trust_server,
     )
 
 
@@ -112,8 +112,7 @@ def _new_session(ctx: click.Context, target: str) -> AsyncSession:
         o["tls_ca"],
         o["tls_cert"],
         o["tls_key"],
-        o["tls_get_target_certificate"],
-        o["tls_no_verify"],
+        o["tls_trust_server"],
     )
 
     grpc_options: dict = {}
@@ -210,16 +209,10 @@ class Formatter(enum.Enum):
     "--tls-key", default=env.GNMIP_TLS_KEY, type=click.Path(), help="client key"
 )
 @click.option(
-    "--tls-get-target-certificate",
+    "--tls-trust-server",
     is_flag=True,
-    default=env.GNMIP_TLS_GET_TARGET_CERTIFICATE,
-    help="fetch and validate the target's TLS cert before opening the gRPC channel",
-)
-@click.option(
-    "--tls-no-verify",
-    is_flag=True,
-    default=env.GNMIP_TLS_NO_VERIFY,
-    help="disable TLS certificate verification",
+    default=env.GNMIP_TLS_TRUST_SERVER,
+    help="fetch and trust the server certificate without prompting (lab use)",
 )
 @click.option(
     "--insecure", is_flag=True, default=env.GNMIP_INSECURE, help="disable TLS"
