@@ -9,7 +9,6 @@ if sys.version_info < (3, 10):
     # see: https://devguide.python.org/devcycle/
     raise ValueError("Python 3.10+ is required")
 
-
 from gnmi.session import Session, BasicAuth
 from gnmi.async_session import AsyncSession
 from gnmi.tls import TLSConfig, get_server_certificate

@@ -3,7 +3,7 @@
 
 from typing import Any
 
-from gnmi import capabilities, get, replace, update, subscribe
+from gnmi.api import capabilities, get, replace, update, subscribe
 from gnmi.models import CapabilityResponse, Update, Path
 from tests.conftest import requires_live_target
 from gnmi._env import env

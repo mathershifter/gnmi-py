@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from gnmi.models.model import BaseModel
 from gnmi.models.target import Target
 from gnmi.models.subscribe import SubscribeRequest
-from gnmi.proto import target_pb2 as pb
+from gnmi.protos import target_pb2 as pb
 
 
 @dataclass

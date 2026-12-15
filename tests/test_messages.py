@@ -1,7 +1,7 @@
 import pytest
 import time
 import json
-import gnmi.proto.gnmi_pb2 as pb  # type: ignore
+import gnmi.protos.gnmi_pb2 as pb  # type: ignore
 from google.protobuf import any_pb2  # type: ignore
 from gnmi.util import escape_string
 from gnmi.models import Path

@@ -10,7 +10,7 @@ from functools import reduce
 from typing import Any, TypeVar, Generic
 from google.protobuf import any_pb2
 
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 from dataclasses import dataclass
 
 from gnmi.decorator import deprecated

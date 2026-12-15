@@ -3,7 +3,7 @@
 
 import enum
 
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 
 from gnmi.util import constantize
 
@@ -18,7 +18,7 @@ class Encoding(enum.Enum):
     @classmethod
     def from_str(cls, v: str) -> "Encoding":
         return cls[constantize(v)]
-    
+
     def encode(self) -> pb.Encoding:
         # return pb.Encoding.Value(self.name)
         return getattr(pb, constantize(self.name))
@@ -27,7 +27,7 @@ class Encoding(enum.Enum):
     def decode(cls, v: pb.Encoding) -> "Encoding":
         name = pb.Encoding.Name(v)
         return cls[name]
-        
+
 
 class EncodingDescriptor:
     _default = Encoding.JSON
@@ -47,5 +47,5 @@ class EncodingDescriptor:
             enc = Encoding.from_str(value)
         elif isinstance(value, int):
             enc = Encoding(value)
-    
+
         setattr(instance, self.name, enc)

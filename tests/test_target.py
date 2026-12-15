@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 
-from gnmi.proto import target_pb2 as pb
+from gnmi.protos import target_pb2 as pb
 from gnmi.models.target import Target, target_factory, _split_addr_port
 
 

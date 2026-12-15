@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from gnmi.models import Path, PathElem, Subscription, SubscriptionMode
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 
 
 def test_subscription():

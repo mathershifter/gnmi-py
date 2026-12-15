@@ -29,6 +29,7 @@ from gnmi.async_session import AsyncSession
 from gnmi.models import Subscription
 from gnmi.models.path import Path
 from gnmi.models.target import target_factory
+from gnmi.models.capabilities import CapabilityResponse
 from gnmi.formatters.pretty import PrettyCapabilities, PrettyNotification
 from gnmi.formatters.streams import StreamingNotification
 from gnmi.formatters.json import JsonNotification, JsonCapabilities
@@ -157,7 +158,7 @@ class Encoding(enum.Enum):
     ASCII = "ascii"
     JSON_IETF = "json-ietf"
 
- 
+
 class Formatter(enum.Enum):
     PRETTY = "pretty"
     JSON = "json"
@@ -268,18 +269,25 @@ def cli(ctx: click.Context, **kwargs) -> None:
 async def capabilities(ctx: click.Context) -> None:
     fmt = ctx.obj["format"]
 
-    async def _run(target: str) -> None:
+    async def _run(target: str) -> CapabilityResponse:
         async with _new_session(ctx, target) as sess:
-            cap = await sess.capabilities()
-            if fmt == Formatter.PRETTY:
-                PrettyCapabilities().send(cap)
-            else:
-                JsonCapabilities().send(cap)
+            return await sess.capabilities()
+            # if fmt == Formatter.PRETTY:
+            #     PrettyCapabilities().send(cap)
+            # else:
+            #     JsonCapabilities().send(cap)
+            # return cap
 
     tasks = []
     for target in ctx.obj["target"]:
         tasks.append(_run(target))
-    await asyncio.gather(*tasks)
+
+    for cap in asyncio.as_completed(tasks):
+        cap = await cap
+        if fmt == Formatter.PRETTY:
+            PrettyCapabilities().send(cap)
+        else:
+            JsonCapabilities().send(cap)
 
 
 @cli.command()
@@ -309,7 +317,7 @@ async def capabilities(ctx: click.Context) -> None:
 async def get(
     ctx: click.Context, paths, encoding, prefix, no_prefix_target, get_type
 ) -> None:
-    
+
     async def _run(target: str) -> None:
         prefix_path = _build_prefix(
             prefix,
@@ -399,7 +407,7 @@ async def subscribe(
     qos,
     detail,
 ) -> None:
-    
+
     fmt = ctx.obj["format"]
 
     def _ns(d: str) -> int:
@@ -444,12 +452,13 @@ async def subscribe(
                 if e.code() == grpc.StatusCode.DEADLINE_EXCEEDED:
                     return
                 raise
-    
+
     tasks = []
     for target in ctx.obj["target"]:
         tasks.append(_run(target))
-    
+
     await asyncio.gather(*tasks)
+
 
 @cli.command()
 @click.pass_context

@@ -15,7 +15,7 @@ import pytest
 
 from gnmi import api
 from gnmi.models import Update
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 from gnmi.session import Session
 
 from tests.conftest import STUB_GNMI_VERSION, STUB_HOSTNAME

@@ -5,7 +5,7 @@ from typing import Any, Sequence, TypeVar
 
 from dataclasses import dataclass
 
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 from gnmi.models.model import BaseModel
 from gnmi.models.path import Path, PathDescriptor, path_factory
 from gnmi.models.value import ValueDescriptor, value_factory

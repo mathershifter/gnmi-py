@@ -3,8 +3,8 @@
 from dataclasses import dataclass, field
 
 from gnmi.models.path import Path, Paths, PathDescriptor, path_factory
-from gnmi.proto import gnmi_pb2 as pb
-from gnmi.proto import gnmi_ext_pb2 as ext_pb2
+from gnmi.protos import gnmi_pb2 as pb
+from gnmi.protos import gnmi_ext_pb2 as ext_pb2
 from gnmi.models.model import BaseModel
 from gnmi.models.update import Update
 from gnmi.models.update_result import UpdateResult

@@ -5,7 +5,7 @@ import typing as t
 
 from dataclasses import dataclass
 
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 from gnmi.models.model import BaseModel
 from gnmi.models.error import Error
 from gnmi.models.path import Path, PathDescriptor

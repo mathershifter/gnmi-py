@@ -8,8 +8,9 @@ description = "Python gNMI client"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "grpcio>=1.71.0",
-    "protobuf>=6.33.6",
+    "grpcio>=1.81.0",
+    # "protobuf>=7.0.0",
+    "protobuf>=6.33.5,<7.0.0",
 ]
 
 [project.optional-dependencies]
@@ -38,14 +39,22 @@ test = [
 dev = [
     {include-group = "test"},
     "grpc-stubs>=1.53.0.6",
-    "grpcio-tools>=1.71.0",
+    "grpcio-tools>=1.81.0",
     "sphinx>=7.4.7",
-    "types-protobuf>=7.34.1.20260518",
+    "types-protobuf>=7.34.1",
     "types-pyyaml>=6.0.12.20260518",
 ]
 
+# [tool.uv.sources]
+# grpcio = { git = "https://github.com/grpc/grpc", tag = "v1.81.1" }
+# grpcio-tools = { git = "https://github.com/grpc/grpc", tag = "v1.81.1", subdirectory = "tools/distrib/python/grpcio_tools" }
+
 [project.scripts]
 gnmip = "gnmi:entry.main"
+
+# [tool.setuptools.packages.find]
+# where = []
+# exclude = ["tests", "tests.*"]
 
 [tool.pytest.ini_options]
 junit_family = "xunit2"
@@ -54,10 +63,9 @@ filterwarnings = [
 ]
 asyncio_mode = "auto"
 
-
 [tool.ruff]
 exclude = [
-    "gnmi/proto",
+    "gnmi/protos",
 ]
 
 [tool.tox]
@@ -84,8 +92,8 @@ warn_return_any = true
 warn_unused_configs = true
 check_untyped_defs = true
 exclude = [
-    "proto",
-    "^proto/.*\\.py$"
+    "protos",
+    "^protos/.*\\.py$"
 ]
 
 [[tool.mypy.overrides]]

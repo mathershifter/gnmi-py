@@ -2,7 +2,7 @@
 
 
 from gnmi.models.value import Value
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 
 from gnmi.models import Update
 from gnmi.models.path import Path

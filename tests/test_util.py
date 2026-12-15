@@ -72,7 +72,7 @@ def test_datetime_from_int64_zero():
 
 def test_get_datatype():
     from gnmi.util import get_datatype
-    import gnmi.proto.gnmi_pb2 as pb
+    import gnmi.protos.gnmi_pb2 as pb
 
     assert get_datatype("all") == pb.GetRequest.ALL
     assert get_datatype("config") == pb.GetRequest.CONFIG

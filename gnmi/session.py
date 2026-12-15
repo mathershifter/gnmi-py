@@ -12,8 +12,8 @@ from typing import Sequence, Iterable
 
 from grpc import ssl_channel_credentials, secure_channel, insecure_channel, Channel
 
-from gnmi.proto import gnmi_ext_pb2 as ext_pb
-from gnmi.proto import gnmi_pb2_grpc
+from gnmi.protos import gnmi_ext_pb2 as ext_pb
+from gnmi.protos import gnmi_pb2_grpc
 
 
 from gnmi import util

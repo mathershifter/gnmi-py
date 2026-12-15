@@ -5,7 +5,7 @@ from typing import TypeAlias
 from dataclasses import dataclass, field
 
 from gnmi.models.model import BaseModel
-from gnmi.proto import target_pb2 as pb
+from gnmi.protos import target_pb2 as pb
 
 
 @dataclass

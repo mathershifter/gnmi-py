@@ -2,7 +2,7 @@
 
 import pytest
 
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 
 from gnmi.models.subscribe import Poll, SubscribeRequest, SubscribeResponse
 from gnmi.models.subscription import Subscription

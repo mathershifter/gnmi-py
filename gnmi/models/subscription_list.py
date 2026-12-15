@@ -3,7 +3,7 @@
 import enum
 from dataclasses import dataclass, field
 from typing import Sequence
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 
 from gnmi.util import constantize, get_subscription_list_mode, get_gnmi_constant
 from gnmi.models.model import BaseModel

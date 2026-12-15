@@ -4,7 +4,7 @@ from typing import TypeAlias, Sequence
 
 from dataclasses import dataclass, field
 
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 from gnmi.util import escape_string
 from gnmi.models.model import BaseModel
 

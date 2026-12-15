@@ -6,7 +6,7 @@ import os
 import re
 
 import typing as t
-import gnmi.proto.gnmi_pb2 as pb  # type: ignore
+from gnmi.protos import gnmi_pb2 as pb  # type: ignore
 
 
 def enable_grpc_debuging():

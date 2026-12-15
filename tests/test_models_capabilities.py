@@ -3,7 +3,7 @@
 
 import json
 
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 from gnmi.models.encoding import Encoding
 from gnmi.models.model_data import ModelData
 from gnmi.models.capabilities import CapabilityResponse

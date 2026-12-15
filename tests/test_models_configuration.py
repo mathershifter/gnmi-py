@@ -2,7 +2,7 @@
 
 from gnmi.models.configuration import Configuration
 from gnmi.models.target import Target
-from gnmi.proto import target_pb2 as pb
+from gnmi.protos import target_pb2 as pb
 
 
 def test_configuration_encode_empty():

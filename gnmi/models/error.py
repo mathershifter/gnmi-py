@@ -3,7 +3,7 @@
 
 from dataclasses import dataclass
 from typing import Any
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 from gnmi.models.model import BaseModel
 from gnmi.decorator import deprecated
 

@@ -2,8 +2,8 @@
 
 
 from dataclasses import dataclass, field
-from gnmi.proto import gnmi_pb2 as pb
-from gnmi.proto import gnmi_ext_pb2 as ext_pb2
+from gnmi.protos import gnmi_pb2 as pb
+from gnmi.protos import gnmi_ext_pb2 as ext_pb2
 from gnmi.models.model import BaseModel
 from gnmi.models.encoding import Encoding
 from gnmi.models.model_data import ModelData

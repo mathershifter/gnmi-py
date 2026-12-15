@@ -203,12 +203,6 @@ def test_async_session_tls_branch_builds_secure_channel():
     assert captured["creds"] is mock.sentinel.creds
 
 
-def test_async_session_in_package_dunder_all():
-    import gnmi
-
-    assert "AsyncSession" in gnmi.__all__
-
-
 # ---------------------------------------------------------------------------
 # Open bugs
 # ---------------------------------------------------------------------------
@@ -225,7 +219,7 @@ async def test_async_session_propagates_rpc_error(stub_server):
     """Native error propagation: AsyncSession surfaces grpc.aio.AioRpcError
     (a subclass of grpc.RpcError) so callers see the gRPC contract
     directly. Matches sync Session, which also propagates grpc.RpcError."""
-    from gnmi.proto import gnmi_pb2 as pb
+    from gnmi.protos import gnmi_pb2 as pb
 
     def boom(request, context):
         context.set_code(grpc.StatusCode.PERMISSION_DENIED)

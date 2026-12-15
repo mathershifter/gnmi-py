@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 
 from google.protobuf.any_pb2 import Any
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 from gnmi.models.value import ValueType, Value, Decimal64
 
 

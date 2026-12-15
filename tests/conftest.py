@@ -4,8 +4,8 @@ import asyncio
 import pytest
 import grpc
 
-from gnmi.proto import gnmi_pb2 as pb
-from gnmi.proto import gnmi_pb2_grpc
+from gnmi.protos import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2_grpc
 from gnmi.session import TLSConfig
 from gnmi._env import env
 
@@ -181,7 +181,7 @@ def stub_target(stub_server) -> str:
 @pytest.fixture
 def target(request) -> str:
     if HAS_LIVE_TARGET:
-        return env.GNMIP_TARGET
+        return env.GNMIP_TARGET[0]
     return request.getfixturevalue("stub_server").target
 
 

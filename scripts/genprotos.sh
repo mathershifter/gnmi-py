@@ -1,63 +1,71 @@
-#!/usr/bin/env bash
-# echo "Updating gNMI amd gRPC sub-modules..."
-# git submodule add https://github.com/openconfig/gnmi.git submodule/openconfig
-# git submodule add https://github.com/grpc/grpc.git submodule/grpc
-# git submodule update --remote
-# SUBMODULE_DIR=submodule
+#!/bin/sh
+set -eu
 
-#set -x
-set -e
+REPO_ROOT="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
+WORKDIR="$(mktemp -d)"
+GNMI_REF="${GNMI_REF:-v0.10.0}"
+PROTO_DIR="$WORKDIR/proto"
+GENERATED_DIR="$WORKDIR/generated"
+PACKAGE_DIR="$REPO_ROOT/gnmi/protos"
 
-WORKDIR=$(mktemp -d)
-trap 'test -d "$WORKDIR" && rm -rf "$WORKDIR"' EXIT
+cleanup() {
+    rm -rf "$WORKDIR"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
 
-# Downloading protos
-curl -fsSL https://raw.githubusercontent.com/openconfig/gnmi/master/proto/gnmi/gnmi.proto -o "$WORKDIR/gnmi.proto"
-curl -fsSL https://raw.githubusercontent.com/openconfig/gnmi/master/proto/gnmi_ext/gnmi_ext.proto -o "$WORKDIR/gnmi_ext.proto"
-curl -fsSL https://raw.githubusercontent.com/grpc/grpc/master/src/proto/grpc/status/status.proto -o "$WORKDIR/status.proto"
-curl -fsSL https://raw.githubusercontent.com/openconfig/gnmi/master/proto/target/target.proto -o "$WORKDIR/target.proto"
-# curl -fsSL https://raw.githubusercontent.com/protocolbuffers/protobuf/refs/heads/main/src/google/protobuf/any.proto -o "$WORKDIR/any.proto"
-echo "Fixing proto imports..."
-case $OSTYPE in
-  "darwin"*)
-    sed -i '' 's/github.com\/openconfig\/gnmi\/proto\/gnmi_ext\///g' "$WORKDIR/gnmi.proto"
-    sed -i '' 's/github.com\/openconfig\/gnmi\/proto\/gnmi_ext\///g' "$WORKDIR/gnmi.proto"
-    sed -i '' 's/github.com\/openconfig\/gnmi\/proto\/gnmi\///g' "$WORKDIR/target.proto"
-    ;;
-  *)
-    sed -i 's/github.com\/openconfig\/gnmi\/proto\/gnmi_ext\///g' "$WORKDIR/gnmi.proto"
-    sed -i 's/github.com\/openconfig\/gnmi\/proto\/gnmi_ext\///g' "$WORKDIR/gnmi.proto"
-    sed -i 's/github.com\/openconfig\/gnmi\/proto\/gnmi\///g' "$WORKDIR/target.proto"
-    ;;
-esac
+git clone --depth 1 --branch "$GNMI_REF" \
+    https://github.com/openconfig/gnmi.git "$WORKDIR/gnmi-source"
 
-echo "Generating python modules..."
+mkdir -p "$PROTO_DIR" "$GENERATED_DIR"
+for name in gnmi.proto gnmi_ext.proto target.proto collector.proto; do
+    case "$name" in
+        gnmi.proto) source_path="$WORKDIR/gnmi-source/proto/gnmi/gnmi.proto" ;;
+        gnmi_ext.proto) source_path="$WORKDIR/gnmi-source/proto/gnmi_ext/gnmi_ext.proto" ;;
+        target.proto) source_path="$WORKDIR/gnmi-source/proto/target/target.proto" ;;
+        collector.proto) source_path="$WORKDIR/gnmi-source/proto/collector/collector.proto" ;;
+    esac
+    if [ ! -f "$source_path" ]; then
+        echo "Missing expected proto source: $source_path" >&2
+        exit 1
+    fi
+    cp "$source_path" "$PROTO_DIR/$name"
+done
+
+# The upstream imports use Go module paths. These files are compiled from a
+# flat staging directory, so reduce those imports to their local proto names.
+python3 - "$PROTO_DIR" <<'PY'
+from pathlib import Path
+import sys
+
+proto_dir = Path(sys.argv[1])
+replacements = {
+    "github.com/openconfig/gnmi/proto/gnmi_ext/": "",
+    "github.com/openconfig/gnmi/proto/gnmi/": "",
+    "gnmi_ext/gnmi_ext.proto": "gnmi_ext.proto",
+    "gnmi/gnmi.proto": "gnmi.proto",
+}
+for path in proto_dir.glob("*.proto"):
+    text = path.read_text()
+    for old, new in replacements.items():
+        text = text.replace(old, new)
+    path.write_text(text)
+PY
+
+GRPC_TOOLS_PROTO_DIR="$(python3 -c 'from pathlib import Path; import grpc_tools; print(Path(grpc_tools.__file__).parent / "_proto")')"
 python3 -m grpc_tools.protoc \
-  --proto_path="$WORKDIR" \
-  --python_out="$WORKDIR" \
-  --grpc_python_out="$WORKDIR" \
-  --pyi_out="$WORKDIR" \
-  "$WORKDIR/gnmi.proto" "$WORKDIR/gnmi_ext.proto" "$WORKDIR/status.proto" "$WORKDIR/target.proto"
-  # "$WORKDIR/any.proto"
-  # --mypy_out="$WORKDIR" \
+    -I "$PROTO_DIR" \
+    -I "$GRPC_TOOLS_PROTO_DIR" \
+    --python_out="$GENERATED_DIR" \
+    --grpc_python_out="$GENERATED_DIR" \
+    --pyi_out="$GENERATED_DIR" \
+    "$PROTO_DIR/gnmi_ext.proto" \
+    "$PROTO_DIR/gnmi.proto" \
+    "$PROTO_DIR/target.proto" \
+    "$PROTO_DIR/collector.proto"
 
-echo "Fixing python imports..."
-case $OSTYPE in
-  "darwin"*)
-    sed -i '' 's/import gnmi_pb2/from . import gnmi_pb2/' "$WORKDIR/gnmi_pb2_grpc.py"
-    #sed -i '' 's/import gnmi_pb2/from . import gnmi_pb2/' "$WORKDIR/gnmi_pb2_grpc.pyi"
-    sed -i '' 's/import gnmi_ext_pb2/from . import gnmi_ext_pb2/' "$WORKDIR/gnmi_pb2.py"
-    sed -i '' 's/import gnmi_ext_pb2/from . import gnmi_ext_pb2/' "$WORKDIR/gnmi_pb2.pyi"
-    sed -i '' 's/import gnmi_pb2/from . import gnmi_pb2/' "$WORKDIR/target_pb2.py"
-    ;;
-  *)
-    sed -i 's/import gnmi_pb2/from . import gnmi_pb2/' "$WORKDIR/gnmi_pb2_grpc.py"
-    #sed -i 's/import gnmi_pb2/from . import gnmi_pb2/' "$WORKDIR/gnmi_pb2_grpc.pyi"
-    sed -i 's/import gnmi_ext_pb2/from . import gnmi_ext_pb2/' "$WORKDIR/gnmi_pb2.py"
-    sed -i 's/import gnmi_ext_pb2/from . import gnmi_ext_pb2/' "$WORKDIR/gnmi_pb2.pyi"
-    sed -i 's/import gnmi_pb2/from . import gnmi_pb2/' "$WORKDIR/target_pb2.py"
-    ;;
-esac
+python3 "$REPO_ROOT/scripts/fix_proto_imports.py" "$GENERATED_DIR"
 
-echo "Copying modules to project..."
-cp -p "$WORKDIR"/*.py* gnmi/proto/
+mkdir -p "$PACKAGE_DIR"
+cp "$GENERATED_DIR"/*.py "$GENERATED_DIR"/*.pyi "$PACKAGE_DIR/"
+echo "Generated gNMI protobuf modules in gnmi/protos (source ref: $GNMI_REF)."

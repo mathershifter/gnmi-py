@@ -2,7 +2,7 @@
 
 from gnmi.models import Subscription
 from gnmi.models.path import Path
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 
 from gnmi import models
 

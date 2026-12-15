@@ -2,7 +2,7 @@
 
 import time
 
-from gnmi.proto import gnmi_pb2 as pb
+from gnmi.protos import gnmi_pb2 as pb
 
 from gnmi.models.get import GetRequest, GetResponse, DataType
 from gnmi.models.update import update_factory
