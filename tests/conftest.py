@@ -8,6 +8,7 @@ from gnmi.protos import gnmi_pb2 as pb
 from gnmi.protos import gnmi_pb2_grpc
 from gnmi.session import TLSConfig
 from gnmi._env import env
+from gnmi.models.path import Path
 
 # When no live gNMI device is provided, fall back to the in-process stub
 # server below. Tests that fundamentally need a real device (state
@@ -57,6 +58,10 @@ class StubGNMIServicer(gnmi_pb2_grpc.gNMIServicer):
         self.get_handler = self._default_get
         self.set_handler = self._default_set
         self.subscribe_handler = self._default_subscribe
+
+    def seed(self, path: str, value: pb.TypedValue) -> None:
+        """Add one exact path/value pair to this server's mock telemetry."""
+        self.store[_path_key(Path.from_str(path).encode())] = value
 
     # --- defaults -----------------------------------------------------
 
@@ -161,16 +166,50 @@ class _StubServer:
 
 
 @pytest.fixture
-def stub_server():
-    servicer = StubGNMIServicer()
-    server = grpc.server(futures.ThreadPoolExecutor(max_workers=5))
-    gnmi_pb2_grpc.add_gNMIServicer_to_server(servicer, server)
-    port = server.add_insecure_port("127.0.0.1:0")
-    server.start()
-    try:
-        yield _StubServer(server, servicer, port)
-    finally:
-        server.stop(grace=None)
+def stub_server_factory():
+    """Create isolated in-process servers and stop them after the test."""
+    servers = []
+
+    def start_server() -> _StubServer:
+        servicer = StubGNMIServicer()
+        server = grpc.server(futures.ThreadPoolExecutor(max_workers=5))
+        gnmi_pb2_grpc.add_gNMIServicer_to_server(servicer, server)
+        port = server.add_insecure_port("127.0.0.1:0")
+        server.start()
+        instance = _StubServer(server, servicer, port)
+        servers.append(instance)
+        return instance
+
+    yield start_server
+
+    for instance in servers:
+        instance.server.stop(grace=None)
+
+
+@pytest.fixture
+def stub_server(stub_server_factory):
+    return stub_server_factory()
+
+
+@pytest.fixture
+def mock_gnmi_server_factory(stub_server_factory):
+    """Return a factory for servers seeded with deterministic mock telemetry."""
+
+    def start_seeded_server() -> _StubServer:
+        instance = stub_server_factory()
+        instance.servicer.seed(
+            "/system/config/hostname", pb.TypedValue(string_val="mock-router")
+        )
+        instance.servicer.seed("/system/state/uptime", pb.TypedValue(uint_val=1234))
+        return instance
+
+    return start_seeded_server
+
+
+@pytest.fixture
+def mock_gnmi_server(mock_gnmi_server_factory):
+    """A deterministic test server with a small seeded telemetry store."""
+    return mock_gnmi_server_factory()
 
 
 @pytest.fixture
