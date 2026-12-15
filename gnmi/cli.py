@@ -195,12 +195,6 @@ class Formatter(enum.Enum):
     help="output format (json, yaml, etc.)",
 )
 @click.option(
-    "--rc-path",
-    multiple=True,
-    default=env.GNMIP_RC_PATH,
-    help="Path to the gNMI config file",
-)
-@click.option(
     "--tls-ca",
     default=env.GNMIP_TLS_CA,
     type=click.Path(),

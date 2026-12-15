@@ -194,17 +194,25 @@ def test_value_encode_decode_round_trip_float():
 
 def test_value_encode_decode_round_trip_json():
     v = Value({"key": "val"}, ValueType.JSON_VAL)
-    decoded = Value.decode(v.encode())
+    encoded = v.encode()
+    assert encoded.WhichOneof("value") == "json_val"
+    assert encoded.json_val == b'{"key": "val"}'
+
+    decoded = Value.decode(encoded)
     assert decoded.val == {"key": "val"}
     assert decoded.val_type == ValueType.JSON_VAL
 
 
 def test_value_encode_decode_round_trip_json_ietf():
     v = Value({"a": 1}, ValueType.JSON_IETF_VAL)
-    decoded = Value.decode(v.encode())
+    encoded = v.encode()
+    assert encoded.WhichOneof("value") == "json_ietf_val"
+    assert encoded.json_ietf_val == b'{"a": 1}'
+
+    decoded = Value.decode(encoded)
     assert decoded.val == {"a": 1}
     # protobuf json_ietf_val decodes distinctly from json_val
-    assert decoded.val_type in (ValueType.JSON_IETF_VAL, ValueType.JSON_VAL)
+    assert decoded.val_type == ValueType.JSON_IETF_VAL
 
 
 # ---------------------------------------------------------------------------

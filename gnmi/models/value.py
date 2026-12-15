@@ -174,10 +174,10 @@ class Value(Generic[T], BaseModel[pb.TypedValue]):
                 params["any_val"] = any_pb2.Any(value=self.val)
             else:
                 params["any_val"] = any_pb2.Any(value=str(self.val).encode("utf-8"))
-        elif val_type in (ValueType.JSON_IETF_VAL, ValueType.JSON_VAL):
-            params["json_val"] = json.dumps(self.val, cls=ValueJsonEncoder).encode(
-                "utf-8"
-            )
+        elif val_type == ValueType.JSON_VAL:
+            params["json_val"] = json.dumps(self.val, cls=ValueJsonEncoder).encode("utf-8")
+        elif val_type == ValueType.JSON_IETF_VAL:
+            params["json_ietf_val"] = json.dumps(self.val, cls=ValueJsonEncoder).encode("utf-8")
         elif val_type == ValueType.LEAFLIST_VAL and isinstance(self.val, list):
             sl = []
             for v in list(self.val):

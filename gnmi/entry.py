@@ -16,7 +16,7 @@ def main():
     except ImportError:
         print("Please install w/ 'gnmi[cli]' to use the CLI")
         sys.exit(1)
-    cli.main(default_map=load_rc(), prog_name="gnmip")
+    cli(default_map=load_rc(), prog_name="gnmip")
 
 
 if __name__ == "__main__":
