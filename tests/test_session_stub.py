@@ -56,6 +56,22 @@ def test_session_get_echoes_paths(session, stub_server):
     assert len(stub_server.servicer.last_get_request.path) == 1
 
 
+def test_session_get_forwards_prefix_paths_and_data_type(session, stub_server):
+    session.get(
+        ["/config/hostname", "/state/hostname"],
+        prefix="/system",
+        data_type="state",
+    )
+
+    req = stub_server.servicer.last_get_request
+    assert [elem.name for elem in req.prefix.elem] == ["system"]
+    assert [[elem.name for elem in path.elem] for path in req.path] == [
+        ["config", "hostname"],
+        ["state", "hostname"],
+    ]
+    assert req.type == pb.GetRequest.STATE
+
+
 def test_session_get_propagates_rpc_error(session, stub_server):
     def boom(request, context):
         context.set_code(grpc.StatusCode.PERMISSION_DENIED)
@@ -80,6 +96,19 @@ def test_session_set_round_trips_all_ops(session, stub_server):
     assert len(req.delete) == 1
     assert len(req.replace) == 1
     assert len(req.update) == 1
+
+
+def test_session_set_decodes_nonzero_response_message(session, stub_server):
+    stub_server.servicer.set_handler = lambda request, context: pb.SetResponse(
+        message=pb.Error(code=7, message="one or more updates failed")
+    )
+
+    with pytest.warns(DeprecationWarning):
+        resp = session.set(updates=[("/system/config/hostname", "router1")])
+
+    assert resp.message is not None
+    assert resp.message.code == 7
+    assert resp.message.message == "one or more updates failed"
 
 
 def test_session_subscribe_streams_then_sync(session):
@@ -123,6 +152,45 @@ def test_api_subscribe(stub_target):
     )
     # api.subscribe yields notifications only (sync responses are dropped).
     assert len(notifs) == 1
+
+
+def test_api_subscribe_forwards_subscription_options(stub_server):
+    interval_ns = 2_000_000_000
+    heartbeat_ns = 5_000_000_000
+
+    notifs = list(
+        api.subscribe(
+            stub_server.target,
+            ["/interface[name=Ethernet1]"],
+            insecure=True,
+            prefix="/interfaces",
+            encoding="json-ietf",
+            mode="once",
+            submode="sample",
+            interval=interval_ns,
+            heartbeat=heartbeat_ns,
+            suppress=True,
+            aggregate=True,
+            qos=17,
+        )
+    )
+
+    assert len(notifs) == 1
+    req = stub_server.servicer.last_subscribe_requests[0]
+    sublist = req.subscribe
+    assert [elem.name for elem in sublist.prefix.elem] == ["interfaces"]
+    assert sublist.encoding == pb.JSON_IETF
+    assert sublist.mode == pb.SubscriptionList.ONCE
+    assert sublist.allow_aggregation is True
+    assert sublist.qos.marking == 17
+
+    sub = sublist.subscription[0]
+    assert sub.path.elem[0].name == "interface"
+    assert sub.path.elem[0].key["name"] == "Ethernet1"
+    assert sub.mode == pb.SubscriptionMode.SAMPLE
+    assert sub.sample_interval == interval_ns
+    assert sub.heartbeat_interval == heartbeat_ns
+    assert sub.suppress_redundant is True
 
 
 def test_api_delete_replace_update(stub_target, stub_server):
@@ -288,4 +356,34 @@ def test_session_subscribe_propagates_stream_error(session, stub_server):
 
     with pytest.raises(grpc.RpcError) as ei:
         list(session.subscribe(["/a"], mode="once"))
+    assert ei.value.code() == grpc.StatusCode.PERMISSION_DENIED
+
+
+def test_session_subscribe_yields_partial_response_before_stream_error(
+    session, stub_server
+):
+    def stream_then_fail(request_iterator, context):
+        next(request_iterator)
+        yield pb.SubscribeResponse(
+            update=pb.Notification(
+                timestamp=1,
+                update=[
+                    pb.Update(
+                        path=pb.Path(elem=[pb.PathElem(name="partial")]),
+                        val=pb.TypedValue(string_val="first"),
+                    )
+                ],
+            )
+        )
+        context.abort(grpc.StatusCode.PERMISSION_DENIED, "subscribe denied")
+
+    stub_server.servicer.subscribe_handler = stream_then_fail
+    stream = iter(session.subscribe(["/partial"], mode="once"))
+
+    first = next(stream)
+    assert str(first.update.updates[0].path) == "/partial"
+    assert first.update.updates[0].value.value == "first"
+    with pytest.raises(grpc.RpcError) as ei:
+        next(stream)
+
     assert ei.value.code() == grpc.StatusCode.PERMISSION_DENIED

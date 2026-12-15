@@ -215,6 +215,17 @@ async def test_async_session_supports_async_context_manager(stub_server):
         assert cap.gnmi_version == STUB_GNMI_VERSION
 
 
+async def test_async_context_manager_awaits_channel_close():
+    sess = AsyncSession.__new__(AsyncSession)
+    sess._channel = mock.Mock()
+    sess._channel.close = mock.AsyncMock()
+
+    async with sess:
+        pass
+
+    sess._channel.close.assert_awaited_once_with(None)
+
+
 async def test_async_session_propagates_rpc_error(stub_server):
     """Native error propagation: AsyncSession surfaces grpc.aio.AioRpcError
     (a subclass of grpc.RpcError) so callers see the gRPC contract
@@ -234,6 +245,41 @@ async def test_async_session_propagates_rpc_error(stub_server):
             await sess.get(["/x"])
         finally:
             await sess._channel.close(None)
+    assert ei.value.code() == grpc.StatusCode.PERMISSION_DENIED
+
+
+async def test_async_subscribe_propagates_error_after_partial_response(stub_server):
+    """An update received before a stream error stays observable, and the
+    next iteration surfaces the gRPC status."""
+    from gnmi.protos import gnmi_pb2 as pb
+
+    def stream_then_fail(request_iterator, context):
+        # Consume the request before sending a response, as a real server does.
+        next(request_iterator)
+        yield pb.SubscribeResponse(
+            update=pb.Notification(
+                timestamp=1,
+                update=[
+                    pb.Update(
+                        path=pb.Path(elem=[pb.PathElem(name="partial")]),
+                        val=pb.TypedValue(string_val="first"),
+                    )
+                ],
+            )
+        )
+        context.abort(grpc.StatusCode.PERMISSION_DENIED, "subscribe denied")
+
+    stub_server.servicer.subscribe_handler = stream_then_fail
+
+    async with AsyncSession(stub_server.target, insecure=True) as sess:
+        stream = sess.subscribe(["/partial"], mode="once")
+        first = await stream.__anext__()
+        assert str(first.update.updates[0].path) == "/partial"
+        assert first.update.updates[0].value.value == "first"
+
+        with pytest.raises(grpc.RpcError) as ei:
+            await stream.__anext__()
+
     assert ei.value.code() == grpc.StatusCode.PERMISSION_DENIED
 
 
