@@ -445,10 +445,3 @@ async def subscribe(
         tasks.append(_run(target))
 
     await asyncio.gather(*tasks)
-
-
-@cli.command()
-@click.pass_context
-@async_command
-async def collector(ctx: click.Context) -> None:
-    raise NotImplementedError("collector command is not implemented yet")

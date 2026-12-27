@@ -27,7 +27,7 @@ uv run pytest
 ## CLI
 
 ```text
-gnmip [options] -t TARGET {capabilities|get|subscribe|collector} [paths ...]
+gnmip [options] -t TARGET {capabilities|get|subscribe} [paths ...]
 ```
 
 Global flags (before the subcommand):
