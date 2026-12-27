@@ -3,7 +3,7 @@
 A Python [gNMI](https://github.com/openconfig/gnmi) client. Ships with a
 small Python API and a `gnmip` CLI.
 
-Requires **Python 3.10 or newer**.
+Requires **Python 3.12 or newer**.
 
 ## Install
 
@@ -117,19 +117,24 @@ from gnmi import capabilities, get, subscribe, update, replace, delete
 resp = capabilities("localhost:6030", insecure=True, auth=("admin", ""))
 print(resp.gnmi_version)
 
-for notif in get("localhost:6030", ["/system/config/hostname"],
-                 insecure=True, auth=("admin", "")):
+for notif in get(
+    "localhost:6030", ["/system/config/hostname"], insecure=True, auth=("admin", "")
+):
     for upd in notif.updates:
         print(upd.path, upd.value.value)
 
-for notif in subscribe("localhost:6030", ["/interfaces"],
-                       insecure=True, auth=("admin", ""), mode="once"):
+for notif in subscribe(
+    "localhost:6030", ["/interfaces"], insecure=True, auth=("admin", ""), mode="once"
+):
     for upd in notif.updates:
         print(upd.path, upd.value.value)
 
-update("localhost:6030",
-       updates=[("/system/config/hostname", "router1")],
-       insecure=True, auth=("admin", ""))
+update(
+    "localhost:6030",
+    updates=[("/system/config/hostname", "router1")],
+    insecure=True,
+    auth=("admin", ""),
+)
 ```
 
 For multiple RPCs against the same target, use `Session` directly as a
@@ -138,8 +143,9 @@ context manager so the channel is reused and cleanly closed:
 ```python
 from gnmi import Session
 
-with Session("localhost:6030", insecure=True,
-             metadata={"username": "admin", "password": ""}) as sess:
+with Session(
+    "localhost:6030", insecure=True, metadata={"username": "admin", "password": ""}
+) as sess:
     caps = sess.capabilities()
     resp = sess.get(["/system/config/hostname"])
     for notif in resp.notifications:
@@ -204,8 +210,9 @@ Async equivalents of the top-level helpers are available in `gnmi.api`:
 ```python
 from gnmi.api import acapabilities, aget, asubscribe, adelete, areplace, aupdate
 
-async for notif in aget("localhost:6030", ["/system/config/hostname"],
-                        insecure=True, auth=("admin", "")):
+async for notif in aget(
+    "localhost:6030", ["/system/config/hostname"], insecure=True, auth=("admin", "")
+):
     for upd in notif.updates:
         print(upd.path, upd.value.value)
 ```

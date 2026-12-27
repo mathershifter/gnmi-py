@@ -1,5 +1,3 @@
-
-
 import enum
 
 from gnmi.protos import gnmi_pb2 as pb

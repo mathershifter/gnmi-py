@@ -1,5 +1,3 @@
-
-
 from gnmi.models import Update
 from gnmi.models.path import Path
 from gnmi.models.value import Value

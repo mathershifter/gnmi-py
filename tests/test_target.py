@@ -1,5 +1,3 @@
-
-
 from gnmi.models.target import Target, _split_addr_port, target_factory
 from gnmi.protos import target_pb2 as pb
 

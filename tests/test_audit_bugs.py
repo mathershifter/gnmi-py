@@ -1,5 +1,3 @@
-
-
 """
 Tests covering bugs catalogued in AUDIT.md (critical #3,#6,#7,#8 and
 important #9,#10,#11,#12,#13,#14,#15,#16).
@@ -109,9 +107,9 @@ def test_session_get_server_cert_propagates_validation_failure():
             side_effect=ssl.SSLCertVerificationError("validation failed"),
         ),
         mock.patch.object(session_mod, "secure_channel", return_value=mock.MagicMock()),
+        pytest.raises(ssl.SSLCertVerificationError),
     ):
-        with pytest.raises(ssl.SSLCertVerificationError):
-            Session("localhost:6030", tls=tls)
+        Session("localhost:6030", tls=tls)
 
 
 # ---------------------------------------------------------------------------

@@ -1,5 +1,3 @@
-
-
 """Coverage for gnmi.tls.get_server_certificate (AUDIT.md Testing #3)."""
 
 from __future__ import annotations
@@ -87,9 +85,11 @@ def test_get_server_certificate_propagates_handshake_failure():
     conn = mock.MagicMock()
     conn.__enter__.return_value = conn
 
-    with mock.patch.object(socket, "create_connection", return_value=conn):
-        with pytest.raises(ssl.SSLCertVerificationError):
-            tls_mod.get_server_certificate(Target("r1.lab", 6030), context=ctx)
+    with (
+        mock.patch.object(socket, "create_connection", return_value=conn),
+        pytest.raises(ssl.SSLCertVerificationError),
+    ):
+        tls_mod.get_server_certificate(Target("r1.lab", 6030), context=ctx)
 
 
 def test_get_server_certificate_default_context_when_none_provided():

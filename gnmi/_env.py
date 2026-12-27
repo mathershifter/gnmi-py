@@ -1,5 +1,4 @@
-
-""" """
+"""Read configuration values from environment variables and RC files."""
 
 import os
 import re

@@ -1,4 +1,3 @@
-
 """
 gnmi.cli — click-based CLI entry point for `gnmip`.
 

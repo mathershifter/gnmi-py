@@ -1,4 +1,3 @@
-
 """Coverage for the async API-level wrapper functions in gnmi.api (T2)."""
 
 from gnmi.api import acapabilities, adelete, aget, areplace, asubscribe, aupdate

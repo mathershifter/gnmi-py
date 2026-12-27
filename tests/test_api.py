@@ -1,5 +1,3 @@
-
-
 from typing import Any
 
 from gnmi._env import env

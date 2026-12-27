@@ -1,4 +1,3 @@
-
 from gnmi import models
 from gnmi.models import Subscription
 from gnmi.models.path import Path

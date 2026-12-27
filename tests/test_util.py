@@ -1,5 +1,3 @@
-
-
 import pytest
 
 from gnmi.util import escape_string, oneof, parse_duration

@@ -1,4 +1,3 @@
-
 """
 gnmi.entry — thin sync entry point for the `gnmip` console script.
 

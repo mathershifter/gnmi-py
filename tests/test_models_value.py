@@ -1,6 +1,6 @@
-
-
 from decimal import Decimal
+from typing import Any as TypingAny
+from typing import cast
 
 import pytest
 from google.protobuf.any_pb2 import Any
@@ -10,28 +10,28 @@ from gnmi.protos import gnmi_pb2 as pb
 
 
 def test_decimal():
-    with pytest.warns(DeprecationWarning):
-        tests = [
-            (
-                Decimal("3.14159265359"),
-                pb.Decimal64(digits=314159265359, precision=11),
-            ),
-            # (
-            #     Decimal(3.14159265359),
-            #     pb.Decimal64(digits=314159265359, precision=11),
-            # ),
-            (
-                Decimal((0, (3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 9), -11)),
-                pb.Decimal64(digits=314159265359, precision=11),
-            ),
-        ]
+    tests = [
+        (
+            Decimal("3.14159265359"),
+            pb.Decimal64(digits=314159265359, precision=11),
+        ),
+        # (
+        #     Decimal(3.14159265359),
+        #     pb.Decimal64(digits=314159265359, precision=11),
+        # ),
+        (
+            Decimal((0, (3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 9), -11)),
+            pb.Decimal64(digits=314159265359, precision=11),
+        ),
+    ]
 
-        for test in tests:
-            have, want = test
+    for test in tests:
+        have, want = test
+        with pytest.warns(DeprecationWarning):
             d = Decimal64(have)
-            assert d.precision == want.precision
-            assert d.digits == want.digits
-            assert d.encode() == want
+        assert d.precision == want.precision
+        assert d.digits == want.digits
+        assert d.encode() == want
 
 
 def test_value_type_from_val_bool():
@@ -140,6 +140,13 @@ def test_value_factory_invalid_tuple_raises():
 
     with pytest.raises((ValueError, TypeError)):
         value_factory((1, 2, 3))
+
+
+def test_value_type_factory_rejects_invalid_type():
+    from gnmi.models.value import value_type_factory
+
+    with pytest.raises(TypeError, match="Unhandled typed value"):
+        value_type_factory(cast(TypingAny, None))
 
 
 def test_value_json_encoder():

@@ -1,5 +1,3 @@
-
-
 """Click-based CLI coverage."""
 
 import json

@@ -1,4 +1,3 @@
-
 from dataclasses import dataclass, field
 
 from gnmi.models.error import Error
@@ -12,7 +11,7 @@ from gnmi.protos import gnmi_pb2 as pb
 
 @dataclass
 class SetRequest(BaseModel[pb.SetRequest]):
-    prefix: PathDescriptor = PathDescriptor()
+    prefix: PathDescriptor = PathDescriptor()  # noqa: RUF009  # Descriptor requires __set_name__.
     deletes: Paths = field(default=Paths())
     replacements: Updates = field(default=Updates())
     updates: Updates = field(default=Updates())
@@ -64,7 +63,7 @@ class SetRequest(BaseModel[pb.SetRequest]):
 
 @dataclass
 class SetResponse(BaseModel[pb.SetResponse]):
-    prefix: PathDescriptor = PathDescriptor()
+    prefix: PathDescriptor = PathDescriptor()  # noqa: RUF009  # Descriptor requires __set_name__.
     responses: list[UpdateResult] = field(default_factory=list)
     message: Error | None = None
     timestamp: int = 0

@@ -1,4 +1,3 @@
-
 from gnmi.models.set import SetRequest, SetResponse
 from gnmi.models.update_result import Operation, UpdateResult
 from gnmi.protos import gnmi_pb2 as pb

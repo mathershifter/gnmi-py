@@ -1,5 +1,3 @@
-
-
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, TypeVar
@@ -21,8 +19,8 @@ class Update(BaseModel[pb.Update]):
     :class:`Value` carrying both the payload and its gNMI type tag.
     """
 
-    path: PathDescriptor = PathDescriptor()
-    value: ValueDescriptor = ValueDescriptor()
+    path: PathDescriptor = PathDescriptor()  # noqa: RUF009  # Descriptor requires __set_name__.
+    value: ValueDescriptor = ValueDescriptor()  # noqa: RUF009  # Descriptor requires __set_name__.
     duplicates: int = 0
 
     def encode(self) -> pb.Update:

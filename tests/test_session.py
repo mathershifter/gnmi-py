@@ -43,7 +43,7 @@ def test_sub(session, paths):
         for resp in session.subscribe(paths, timeout=2):
             if resp.sync_response:
                 continue
-            for resp.update in resp.update.updates:
+            for update in resp.update.updates:
                 pass
     assert ei.value.code() == grpc.StatusCode.DEADLINE_EXCEEDED
 

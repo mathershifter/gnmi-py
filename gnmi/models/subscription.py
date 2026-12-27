@@ -1,4 +1,3 @@
-
 import enum
 from dataclasses import dataclass
 
@@ -36,12 +35,12 @@ class Subscription(BaseModel[pb.Subscription]):
     submodes; ``suppress_redundant`` skips repeats of unchanged values.
     """
 
-    path: PathDescriptor = PathDescriptor()
-    mode: Enum[SubscriptionMode] = Enum(default=SubscriptionMode.TARGET_DEFINED)
+    path: PathDescriptor = PathDescriptor()  # noqa: RUF009  # Descriptor requires __set_name__.
+    mode: Enum[SubscriptionMode] = Enum(default=SubscriptionMode.TARGET_DEFINED)  # noqa: RUF009  # Descriptor requires __set_name__.
     # ns between samples in SAMPLE mode.
-    sample_interval: Duration = Duration(default=0)
+    sample_interval: Duration = Duration(default=0)  # noqa: RUF009  # Descriptor requires __set_name__.
     # unsigned int in ns
-    heartbeat_interval: Duration = Duration(default=0)
+    heartbeat_interval: Duration = Duration(default=0)  # noqa: RUF009  # Descriptor requires __set_name__.
     suppress_redundant: bool = False
 
     def encode(self) -> pb.Subscription:

@@ -1,5 +1,3 @@
-
-
 """
 Offline coverage for Session.* and api.* using the in-process gNMI stub
 server (AUDIT.md Testing #1). The existing tests in test_session.py /
@@ -93,6 +91,16 @@ def test_session_set_round_trips_all_ops(session, stub_server):
     assert len(req.delete) == 1
     assert len(req.replace) == 1
     assert len(req.update) == 1
+
+
+def test_session_set_accepts_none_for_optional_ops(session, stub_server):
+    session.set(deletes=None, replacements=None, updates=None, union_replacements=None)
+
+    req = stub_server.servicer.last_set_request
+    assert not req.delete
+    assert not req.replace
+    assert not req.update
+    assert not req.union_replace
 
 
 def test_session_set_decodes_nonzero_response_message(session, stub_server):
@@ -271,7 +279,8 @@ def test_tls_config_context_with_ca_cert():
 
     tls = TLSConfig(ca_cert=b"ca-data", client_cert=None, client_key=None)
     with mock.patch.object(ssl, "create_default_context") as mock_ctx:
-        tls.context
+        context = tls.context
+        assert context is not None
     mock_ctx.assert_called_once_with(cadata=b"ca-data")
 
 
@@ -291,7 +300,8 @@ def test_tls_config_context_default():
 
     tls = TLSConfig(ca_cert=None, client_cert=None, client_key=None)
     with mock.patch.object(ssl, "create_default_context") as mock_ctx:
-        tls.context
+        context = tls.context
+        assert context is not None
     mock_ctx.assert_called_once_with()
 
 
@@ -329,7 +339,7 @@ def test_session_context_manager_closes_channel(stub_target):
     # After exiting the context manager, the channel should be closed.
     # gRPC channels don't expose an is_closed property, but calling
     # an RPC on a closed channel raises.
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError, match="closed channel"):
         list(channel.unary_unary("/gnmi.gNMI/Capabilities")(b""))
 
 
