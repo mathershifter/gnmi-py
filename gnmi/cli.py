@@ -41,7 +41,7 @@ from gnmi.tls import TLSConfig
 
 
 def format_version() -> str:
-    return f"gnmip {version('gnmi')} [protobuf {version('protobuf')}, grpcio {grpc_version}]"
+    return f"gnmip {version('gnmi-py')} [protobuf {version('protobuf')}, grpcio {grpc_version}]"
 
 
 def _toml_provider(file_path: str, _cmd_name: str) -> dict:
