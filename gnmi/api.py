@@ -206,7 +206,7 @@ def subscribe(
     submode: str = "target_defined",
     aggregate: bool = False,
     suppress: bool = False,
-    timeout: int = 0,
+    timeout: int | None = None,
     interval: int = 0,
     heartbeat: int = 0,
     insecure: bool = False,
@@ -243,7 +243,7 @@ def subscribe(
     :param aggregate: aggregate to use
     :type aggregate: bool
     :param timeout: timeout to use
-    :type timeout: int
+    :type timeout: int | None
     :param submode: submode to use
     :type submode: str
     :param suppress: suppress notifications
@@ -304,7 +304,7 @@ async def asubscribe(
     submode: str = "target_defined",
     aggregate: bool = False,
     suppress: bool = False,
-    timeout: int = 0,
+    timeout: int | None = None,
     interval: int = 0,
     heartbeat: int = 0,
     insecure: bool = False,
