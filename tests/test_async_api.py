@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 
 """Coverage for the async API-level wrapper functions in gnmi.api (T2)."""
 
-from gnmi.api import acapabilities, aget, adelete, areplace, aupdate, asubscribe
+from gnmi.api import acapabilities, adelete, aget, areplace, asubscribe, aupdate
 from gnmi.protos import gnmi_pb2 as pb
 from tests.conftest import STUB_GNMI_VERSION
 

@@ -1,7 +1,7 @@
-# -*- coding: utf-8 -*-
 
 
 import time
+
 from gnmi.models import Notification
 from gnmi.protos import gnmi_pb2 as pb
 

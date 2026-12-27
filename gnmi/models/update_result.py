@@ -1,14 +1,11 @@
-# -*- coding: utf-8 -*-
 
 import enum
-import typing as t
-
 from dataclasses import dataclass
 
-from gnmi.protos import gnmi_pb2 as pb
-from gnmi.models.model import BaseModel
 from gnmi.models.error import Error
+from gnmi.models.model import BaseModel
 from gnmi.models.path import Path, PathDescriptor
+from gnmi.protos import gnmi_pb2 as pb
 from gnmi.util import constantize
 
 
@@ -53,7 +50,7 @@ class UpdateResult(BaseModel[pb.UpdateResult]):
     error: Error | None = None
 
     @staticmethod
-    def op_factory(op: t.Union[str, int, Operation]) -> Operation:
+    def op_factory(op: str | int | Operation) -> Operation:
         if isinstance(op, str):
             return Operation.from_str(op)
         elif isinstance(op, int):

@@ -1,10 +1,12 @@
-import pytest
-import time
 import json
-import gnmi.protos.gnmi_pb2 as pb  # type: ignore
+import time
+
+import pytest
 from google.protobuf import any_pb2  # type: ignore
-from gnmi.util import escape_string
+
+import gnmi.protos.gnmi_pb2 as pb  # type: ignore
 from gnmi.models import Path
+from gnmi.util import escape_string
 
 
 @pytest.fixture()

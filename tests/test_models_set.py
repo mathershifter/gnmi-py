@@ -1,9 +1,7 @@
-# -*- coding: utf-8 -*-
-
-from gnmi.protos import gnmi_pb2 as pb
 
 from gnmi.models.set import SetRequest, SetResponse
-from gnmi.models.update_result import UpdateResult, Operation
+from gnmi.models.update_result import Operation, UpdateResult
+from gnmi.protos import gnmi_pb2 as pb
 
 
 def test_model_set_request():

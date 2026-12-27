@@ -1,12 +1,11 @@
-# -*- coding: utf-8 -*-
 
-from typing import TypeAlias, Sequence
-
+from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import TypeAlias
 
+from gnmi.models.model import BaseModel
 from gnmi.protos import gnmi_pb2 as pb
 from gnmi.util import escape_string
-from gnmi.models.model import BaseModel
 
 
 @dataclass

@@ -1,10 +1,8 @@
-# -*- coding: utf-8 -*-
 
+from gnmi import models
 from gnmi.models import Subscription
 from gnmi.models.path import Path
 from gnmi.protos import gnmi_pb2 as pb
-
-from gnmi import models
 
 
 def test_subscription_list_mode():

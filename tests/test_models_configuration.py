@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from gnmi.models.configuration import Configuration
 from gnmi.models.target import Target

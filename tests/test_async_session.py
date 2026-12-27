@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 
 """Coverage for gnmi.async_session.AsyncSession.
@@ -20,8 +19,8 @@ import grpc
 import pytest
 
 from gnmi import async_session as async_mod
-from gnmi.async_session import AsyncSession, TLSConfig as AsyncTLSConfig
-
+from gnmi.async_session import AsyncSession
+from gnmi.async_session import TLSConfig as AsyncTLSConfig
 from tests.conftest import STUB_GNMI_VERSION, STUB_HOSTNAME
 
 

@@ -1,14 +1,13 @@
-# -*- coding: utf-8 -*-
 
 
-from typing import Any, Sequence, TypeVar
-
+from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any, TypeVar
 
-from gnmi.protos import gnmi_pb2 as pb
 from gnmi.models.model import BaseModel
 from gnmi.models.path import Path, PathDescriptor, path_factory
 from gnmi.models.value import ValueDescriptor, value_factory
+from gnmi.protos import gnmi_pb2 as pb
 
 T = TypeVar("T")
 

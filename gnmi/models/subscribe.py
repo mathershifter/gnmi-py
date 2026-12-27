@@ -1,15 +1,13 @@
-# -*- coding: utf-8 -*-
 
 
 from dataclasses import dataclass, field
 
-from gnmi.protos import gnmi_pb2 as pb
-from gnmi.protos import gnmi_ext_pb2 as ext_pb2
-
-from gnmi.models.model import BaseModel
 from gnmi.models.error import Error
+from gnmi.models.model import BaseModel
 from gnmi.models.notification import Notification
 from gnmi.models.subscription_list import SubscriptionList
+from gnmi.protos import gnmi_ext_pb2 as ext_pb2
+from gnmi.protos import gnmi_pb2 as pb
 from gnmi.util import oneof
 
 

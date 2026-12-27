@@ -1,6 +1,7 @@
 import socket
 import ssl
 from dataclasses import dataclass
+
 from gnmi.models.target import Target
 
 

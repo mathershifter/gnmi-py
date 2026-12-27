@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 import enum
 from dataclasses import dataclass
@@ -42,6 +41,7 @@ def test_enum_descriptor_invalid_type_raises():
 
 def test_duration_descriptor_with_timedelta():
     import datetime
+
     from gnmi.models.descriptor import Duration
 
     @dataclass
@@ -82,8 +82,9 @@ def test_data_type_descriptor_with_string():
 
 
 def test_data_type_descriptor_invalid_string_raises():
-    from gnmi.models.get import GetRequest
     import pytest
+
+    from gnmi.models.get import GetRequest
 
     with pytest.raises(TypeError, match="invalid data type"):
         GetRequest(paths=["/a"], type="bogus")

@@ -1,12 +1,11 @@
-# -*- coding: utf-8 -*-
 
 import warnings
 
 import pytest
 
+from gnmi._env import env
 from gnmi.decorator import deprecated
 from gnmi.exceptions import GnmiDeprecationError
-from gnmi._env import env
 
 
 def test_deprecated_function_emits_warning():

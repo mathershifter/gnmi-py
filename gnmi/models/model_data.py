@@ -1,9 +1,8 @@
-# -*- coding: utf-8 -*-
 
 from dataclasses import dataclass
 
-from gnmi.protos import gnmi_pb2 as pb
 from gnmi.models.model import BaseModel
+from gnmi.protos import gnmi_pb2 as pb
 
 
 @dataclass

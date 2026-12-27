@@ -1,4 +1,5 @@
 import json
+
 from gnmi.models.capabilities import CapabilityResponse
 from gnmi.models.notification import Notification
 

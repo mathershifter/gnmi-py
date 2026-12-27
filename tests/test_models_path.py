@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 
 
+from gnmi.models.path import Path, PathElem, parse_elem, split_path
 from gnmi.protos import gnmi_pb2 as pb
-from gnmi.models.path import Path, PathElem, split_path, parse_elem
 
 
 def test_split_path():

@@ -1,12 +1,10 @@
-# -*- coding: utf-8 -*-
 
 import pytest
-
-from gnmi.protos import gnmi_pb2 as pb
 
 from gnmi.models.subscribe import Poll, SubscribeRequest, SubscribeResponse
 from gnmi.models.subscription import Subscription
 from gnmi.models.subscription_list import SubscriptionList, SubscriptionListMode
+from gnmi.protos import gnmi_pb2 as pb
 
 
 def test_subscribe_request_subscribe_round_trip():

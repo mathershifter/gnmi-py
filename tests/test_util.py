@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 
 import pytest
@@ -56,6 +55,7 @@ def test_escape_string_supports_multi_char_escape_set():
 
 def test_datetime_from_int64():
     import datetime
+
     from gnmi.util import datetime_from_int64
 
     result = datetime_from_int64(1_000_000_000)
@@ -64,6 +64,7 @@ def test_datetime_from_int64():
 
 def test_datetime_from_int64_zero():
     import datetime
+
     from gnmi.util import datetime_from_int64
 
     result = datetime_from_int64(0)
@@ -71,8 +72,8 @@ def test_datetime_from_int64_zero():
 
 
 def test_get_datatype():
-    from gnmi.util import get_datatype
     import gnmi.protos.gnmi_pb2 as pb
+    from gnmi.util import get_datatype
 
     assert get_datatype("all") == pb.GetRequest.ALL
     assert get_datatype("config") == pb.GetRequest.CONFIG
@@ -80,6 +81,7 @@ def test_get_datatype():
 
 def test_enable_grpc_debugging(monkeypatch):
     import os
+
     from gnmi.util import enable_grpc_debuging
 
     monkeypatch.delenv("GRPC_TRACE", raising=False)

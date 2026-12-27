@@ -1,14 +1,14 @@
+import asyncio
 from concurrent import futures
 
-import asyncio
-import pytest
 import grpc
+import pytest
 
+from gnmi._env import env
+from gnmi.models.path import Path
 from gnmi.protos import gnmi_pb2 as pb
 from gnmi.protos import gnmi_pb2_grpc
 from gnmi.session import TLSConfig
-from gnmi._env import env
-from gnmi.models.path import Path
 
 # When no live gNMI device is provided, fall back to the in-process stub
 # server below. Tests that fundamentally need a real device (state

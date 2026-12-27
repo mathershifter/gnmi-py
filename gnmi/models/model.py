@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 
-from typing import TypeVar, Generic, Protocol
-from dataclasses import dataclass
 from abc import abstractmethod
+from dataclasses import dataclass
+from typing import Generic, Protocol, TypeVar
 
 T = TypeVar("T")
 

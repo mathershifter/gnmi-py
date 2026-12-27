@@ -7,8 +7,8 @@ For future use, this model may be extended to include additional configuration o
 from dataclasses import dataclass, field
 
 from gnmi.models.model import BaseModel
-from gnmi.models.target import Target
 from gnmi.models.subscribe import SubscribeRequest
+from gnmi.models.target import Target
 from gnmi.protos import target_pb2 as pb
 
 

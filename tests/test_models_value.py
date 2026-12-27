@@ -1,13 +1,12 @@
-# -*- coding: utf-8 -*-
 
 
 from decimal import Decimal
 
 import pytest
-
 from google.protobuf.any_pb2 import Any
+
+from gnmi.models.value import Decimal64, Value, ValueType
 from gnmi.protos import gnmi_pb2 as pb
-from gnmi.models.value import ValueType, Value, Decimal64
 
 
 def test_decimal():
@@ -151,8 +150,8 @@ def test_value_json_encoder():
 
 
 def test_legacy_value_encode():
-    from gnmi.models.value import LegacyValue
     from gnmi.models.encoding import Encoding
+    from gnmi.models.value import LegacyValue
 
     lv = LegacyValue(value=b"data", type=Encoding.JSON)
     encoded = lv.encode()

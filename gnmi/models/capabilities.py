@@ -1,12 +1,12 @@
-# -*- coding: utf-8 -*-
 
 
 from dataclasses import dataclass, field
-from gnmi.protos import gnmi_pb2 as pb
-from gnmi.protos import gnmi_ext_pb2 as ext_pb2
-from gnmi.models.model import BaseModel
+
 from gnmi.models.encoding import Encoding
+from gnmi.models.model import BaseModel
 from gnmi.models.model_data import ModelData
+from gnmi.protos import gnmi_ext_pb2 as ext_pb2
+from gnmi.protos import gnmi_pb2 as pb
 from gnmi.util import get_gnmi_constant
 
 

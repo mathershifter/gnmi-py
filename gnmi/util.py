@@ -1,11 +1,10 @@
-# -*- coding: utf-8 -*-
 
 
 import datetime
 import os
 import re
-
 import typing as t
+
 from gnmi.protos import gnmi_pb2 as pb  # type: ignore
 
 
@@ -74,7 +73,7 @@ def parse_duration(duration: str) -> int:
     return total
 
 
-def prepare_metadata(md: t.Optional[dict[str, t.Any]]) -> list[tuple[str, str]]:
+def prepare_metadata(md: dict[str, t.Any] | None) -> list[tuple[str, str]]:
     if md is None:
         return []
     return [(k, str(v)) for k, v in md.items()]

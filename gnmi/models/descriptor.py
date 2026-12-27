@@ -1,8 +1,8 @@
-# -*- coding: utf-8 -*-
 
-import enum
 import datetime
+import enum
 from typing import Generic, TypeVar
+
 from gnmi.util import parse_duration
 
 

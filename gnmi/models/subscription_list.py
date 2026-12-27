@@ -1,16 +1,15 @@
-# -*- coding: utf-8 -*-
 
 import enum
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Sequence
-from gnmi.protos import gnmi_pb2 as pb
 
-from gnmi.util import constantize, get_subscription_list_mode, get_gnmi_constant
-from gnmi.models.model import BaseModel
-from gnmi.models.subscription import Subscription
-from gnmi.models.path import Path, PathDescriptor
-from gnmi.models.descriptor import Enum
 from gnmi.models import Encoding, ModelData
+from gnmi.models.descriptor import Enum
+from gnmi.models.model import BaseModel
+from gnmi.models.path import Path, PathDescriptor
+from gnmi.models.subscription import Subscription
+from gnmi.protos import gnmi_pb2 as pb
+from gnmi.util import constantize, get_gnmi_constant, get_subscription_list_mode
 
 
 class SubscriptionListMode(enum.Enum):

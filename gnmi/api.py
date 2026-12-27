@@ -1,14 +1,13 @@
-# -*- coding: utf-8 -*-
 
-from typing import Iterable, AsyncGenerator, AsyncIterable, Sequence
+from collections.abc import AsyncGenerator, AsyncIterable, Iterable, Sequence
 
-from gnmi.tls import TLSConfig
-from gnmi.session import Session, BasicAuth
 from gnmi.async_session import AsyncSession
 from gnmi.models import Notification, SetResponse, Subscription
 from gnmi.models.path import PathLike
-from gnmi.models.update import UpdateList
 from gnmi.models.target import TargetLike
+from gnmi.models.update import UpdateList
+from gnmi.session import BasicAuth, Session
+from gnmi.tls import TLSConfig
 
 __all__ = ["capabilities", "delete", "get", "replace", "subscribe", "update"]
 
@@ -205,20 +204,15 @@ def subscribe(
     auth: BasicAuth = ("", ""),
     prefix: PathLike | None = None,
     encoding: str = "json",
-    #
     mode: str = "stream",
     submode: str = "target_defined",
-    #
     aggregate: bool = False,
     suppress: bool = False,
-    #
     timeout: int = 0,
     interval: int = 0,
     heartbeat: int = 0,
-    #
     insecure: bool = False,
     tls: TLSConfig | None = None,
-    #
     qos: int = 0,
     override: str = "",
 ) -> Iterable[Notification]:

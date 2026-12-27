@@ -1,7 +1,6 @@
-# -*- coding: utf-8 -*-
 
-from gnmi.protos import gnmi_pb2 as pb
 from gnmi.models.update_result import UpdateResult
+from gnmi.protos import gnmi_pb2 as pb
 
 
 def test_update_result():

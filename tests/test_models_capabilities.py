@@ -1,12 +1,11 @@
-# -*- coding: utf-8 -*-
 
 
 import json
 
-from gnmi.protos import gnmi_pb2 as pb
+from gnmi.models.capabilities import CapabilityResponse
 from gnmi.models.encoding import Encoding
 from gnmi.models.model_data import ModelData
-from gnmi.models.capabilities import CapabilityResponse
+from gnmi.protos import gnmi_pb2 as pb
 from gnmi.util import get_gnmi_constant
 
 supported_models = b"""[

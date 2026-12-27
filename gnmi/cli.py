@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 """
 gnmi.cli — click-based CLI entry point for `gnmip`.
@@ -16,8 +15,9 @@ sections like ``[subscribe]`` feed the matching subcommand.
 
 import asyncio
 import enum
-from importlib.metadata import version
 from functools import wraps
+from importlib.metadata import version
+
 import click
 import click_config_file
 import grpc
@@ -25,16 +25,16 @@ import toml
 from grpc import __version__ as grpc_version
 
 from gnmi import util
+from gnmi._env import env
 from gnmi.async_session import AsyncSession
-from gnmi.models import Subscription
-from gnmi.models.path import Path
-from gnmi.models.target import target_factory
-from gnmi.models.capabilities import CapabilityResponse
+from gnmi.formatters.json import JsonCapabilities, JsonNotification
 from gnmi.formatters.pretty import PrettyCapabilities, PrettyNotification
 from gnmi.formatters.streams import StreamingNotification
-from gnmi.formatters.json import JsonNotification, JsonCapabilities
+from gnmi.models import Subscription
+from gnmi.models.capabilities import CapabilityResponse
+from gnmi.models.path import Path
+from gnmi.models.target import target_factory
 from gnmi.tls import TLSConfig
-from gnmi._env import env
 
 # ---------------------------------------------------------------------------
 # Version string and shared option groups
@@ -445,10 +445,3 @@ async def subscribe(
         tasks.append(_run(target))
 
     await asyncio.gather(*tasks)
-
-
-@cli.command()
-@click.pass_context
-@async_command
-async def collector(ctx: click.Context) -> None:
-    raise NotImplementedError("collector command is not implemented yet")

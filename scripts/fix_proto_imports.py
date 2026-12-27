@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Make flat protoc output importable from the ``gnmi.protos`` package."""
 
-from pathlib import Path
 import re
 import sys
-
+from pathlib import Path
 
 MODULES = ("gnmi_ext_pb2", "gnmi_pb2", "target_pb2", "collector_pb2")
 

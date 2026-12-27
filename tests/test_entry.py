@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 import sys
 from unittest import mock
@@ -9,6 +8,7 @@ import pytest
 def test_entry_import_error_prints_message_and_exits(capsys):
     with mock.patch.dict(sys.modules, {"gnmi.cli": None}):
         import importlib
+
         import gnmi.entry as entry_mod
 
         importlib.reload(entry_mod)

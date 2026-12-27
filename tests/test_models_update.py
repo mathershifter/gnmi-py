@@ -1,11 +1,9 @@
-# -*- coding: utf-8 -*-
 
-
-from gnmi.models.value import Value
-from gnmi.protos import gnmi_pb2 as pb
 
 from gnmi.models import Update
 from gnmi.models.path import Path
+from gnmi.models.value import Value
+from gnmi.protos import gnmi_pb2 as pb
 
 
 def test_update():

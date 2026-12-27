@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 
 """
@@ -30,7 +29,6 @@ from gnmi.models.subscription_list import SubscriptionList
 from gnmi.models.update import update_list_factory
 from gnmi.models.value import Value, ValueType
 from gnmi.util import escape_string, oneof, parse_duration
-
 
 # ---------------------------------------------------------------------------
 # get_server_cert=True contract — early TLS-validation handshake

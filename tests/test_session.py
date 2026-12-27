@@ -1,12 +1,12 @@
 import os
 
+import grpc
 import pytest
 
-from tests.conftest import requires_live_target
-from gnmi.session import Session
-import grpc
-from gnmi.models import Update, Path
 from gnmi._env import env
+from gnmi.models import Path, Update
+from gnmi.session import Session
+from tests.conftest import requires_live_target
 
 GNMI_PATHS = os.environ.get("GNMI_PATHS", "/system/config;/system/memory/state")
 

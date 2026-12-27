@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 
 """
@@ -17,9 +16,7 @@ from gnmi import api
 from gnmi.models import Update
 from gnmi.protos import gnmi_pb2 as pb
 from gnmi.session import Session
-
 from tests.conftest import STUB_GNMI_VERSION, STUB_HOSTNAME
-
 
 # ---------------------------------------------------------------------------
 # Session
@@ -269,6 +266,7 @@ def test_session_requires_tls_or_insecure():
 def test_tls_config_context_with_ca_cert():
     import ssl
     from unittest import mock
+
     from gnmi.tls import TLSConfig
 
     tls = TLSConfig(ca_cert=b"ca-data", client_cert=None, client_key=None)
@@ -288,6 +286,7 @@ def test_tls_config_context_no_verify():
 def test_tls_config_context_default():
     import ssl
     from unittest import mock
+
     from gnmi.tls import TLSConfig
 
     tls = TLSConfig(ca_cert=None, client_cert=None, client_key=None)

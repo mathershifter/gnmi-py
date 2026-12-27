@@ -1,13 +1,11 @@
-# -*- coding: utf-8 -*-
 
 import time
 
-from gnmi.protos import gnmi_pb2 as pb
-
-from gnmi.models.get import GetRequest, GetResponse, DataType
-from gnmi.models.update import update_factory
-from gnmi.models.path import Path
 from gnmi.models import Notification
+from gnmi.models.get import DataType, GetRequest, GetResponse
+from gnmi.models.path import Path
+from gnmi.models.update import update_factory
+from gnmi.protos import gnmi_pb2 as pb
 
 
 def test_get_request():

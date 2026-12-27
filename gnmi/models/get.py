@@ -1,17 +1,15 @@
-# -*- coding: utf-8 -*-
 
 import enum
-
 from dataclasses import dataclass, field
 
-from gnmi.models.path import Path, Paths, PathDescriptor
-from gnmi.protos import gnmi_pb2 as pb
-from gnmi.protos import gnmi_ext_pb2 as ext_pb2
 from gnmi.models.encoding import EncodingDescriptor
+from gnmi.models.error import Error
 from gnmi.models.model import BaseModel
 from gnmi.models.model_data import ModelData
 from gnmi.models.notification import Notification
-from gnmi.models.error import Error
+from gnmi.models.path import Path, PathDescriptor, Paths
+from gnmi.protos import gnmi_ext_pb2 as ext_pb2
+from gnmi.protos import gnmi_pb2 as pb
 
 
 class DataType(enum.Enum):

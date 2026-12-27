@@ -1,12 +1,11 @@
-# -*- coding: utf-8 -*-
 
 
 from typing import Any
 
-from gnmi.api import capabilities, get, replace, update, subscribe
-from gnmi.models import CapabilityResponse, Update, Path
-from tests.conftest import requires_live_target
 from gnmi._env import env
+from gnmi.api import capabilities, get, replace, subscribe, update
+from gnmi.models import CapabilityResponse, Path, Update
+from tests.conftest import requires_live_target
 
 
 def test_cap(target, is_insecure, tlsconfig):
@@ -60,8 +59,8 @@ def test_subscribe(target, is_insecure, tlsconfig):
             elif isinstance(u, Path):
                 ...
 
-    assert "/system/processes/process" in seen.keys()
-    assert "/interfaces/interface" in seen.keys()
+    assert "/system/processes/process" in seen
+    assert "/interfaces/interface" in seen
 
 
 @requires_live_target

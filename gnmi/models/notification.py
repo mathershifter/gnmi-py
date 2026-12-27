@@ -1,12 +1,11 @@
-# -*- coding: utf-8 -*-
 
 
 from dataclasses import dataclass, field
 
-from gnmi.protos import gnmi_pb2 as pb
 from gnmi.models.model import BaseModel
-from gnmi.models.path import Path, Paths, PathDescriptor, path_factory
+from gnmi.models.path import Path, PathDescriptor, Paths, path_factory
 from gnmi.models.update import Update, Updates
+from gnmi.protos import gnmi_pb2 as pb
 
 
 @dataclass

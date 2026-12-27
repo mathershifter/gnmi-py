@@ -1,15 +1,12 @@
-# -*- coding: utf-8 -*-
 
 import enum
-
 from dataclasses import dataclass
 
 from gnmi.models.descriptor import Duration, Enum
-from gnmi.protos import gnmi_pb2 as pb
-
-from gnmi.util import constantize, get_gnmi_constant
 from gnmi.models.model import BaseModel
 from gnmi.models.path import Path, PathDescriptor
+from gnmi.protos import gnmi_pb2 as pb
+from gnmi.util import constantize, get_gnmi_constant
 
 
 class SubscriptionMode(enum.Enum):

@@ -1,18 +1,16 @@
-# -*- coding: utf-8 -*-
 
 import json
 
-from gnmi.models.notification import Notification
-from gnmi.models.update import Update
-from gnmi.models.path import Path, PathElem
-from gnmi.models.value import ValueType
+from gnmi.formatters.json import JsonCapabilities, JsonNotification
+from gnmi.formatters.pretty import PrettyCapabilities, PrettyNotification
+from gnmi.formatters.streams import JsonLinesNotification, StreamingNotification
 from gnmi.models.capabilities import CapabilityResponse
-from gnmi.models.model_data import ModelData
 from gnmi.models.encoding import Encoding
-
-from gnmi.formatters.json import JsonNotification, JsonCapabilities
-from gnmi.formatters.pretty import PrettyNotification, PrettyCapabilities
-from gnmi.formatters.streams import StreamingNotification, JsonLinesNotification
+from gnmi.models.model_data import ModelData
+from gnmi.models.notification import Notification
+from gnmi.models.path import Path, PathElem
+from gnmi.models.update import Update
+from gnmi.models.value import ValueType
 
 
 def _notif(updates=None, deletes=None, prefix=None):

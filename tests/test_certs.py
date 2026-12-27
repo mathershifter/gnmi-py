@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 
 """Coverage for gnmi.tls.get_server_certificate (AUDIT.md Testing #3)."""

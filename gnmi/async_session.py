@@ -1,24 +1,23 @@
-from typing import Sequence, AsyncIterable
+from collections.abc import AsyncIterable, Sequence
 
-from grpc.aio import Channel, insecure_channel, secure_channel
 from grpc import ssl_channel_credentials
-
-from gnmi.util import prepare_metadata
-from gnmi.protos import gnmi_ext_pb2 as ext_pb
-from gnmi.protos import gnmi_pb2_grpc
-from gnmi.tls import get_server_certificate, TLSConfig
+from grpc.aio import Channel, insecure_channel, secure_channel
 
 from gnmi.models.capabilities import CapabilityRequest, CapabilityResponse
-from gnmi.models.get import DataType, GetRequest, GetResponse
 from gnmi.models.encoding import Encoding
+from gnmi.models.get import DataType, GetRequest, GetResponse
 from gnmi.models.model_data import ModelData
-from gnmi.models.path import PathLike, Path
+from gnmi.models.path import Path, PathLike
 from gnmi.models.set import SetRequest, SetResponse
 from gnmi.models.subscribe import SubscribeRequest, SubscribeResponse
 from gnmi.models.subscription import Subscription
 from gnmi.models.subscription_list import SubscriptionList
 from gnmi.models.target import TargetLike, target_factory
 from gnmi.models.update import UpdateList
+from gnmi.protos import gnmi_ext_pb2 as ext_pb
+from gnmi.protos import gnmi_pb2_grpc
+from gnmi.tls import TLSConfig, get_server_certificate
+from gnmi.util import prepare_metadata
 
 BasicAuth = tuple[str, str]
 

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 
 """Click-based CLI coverage."""
@@ -7,8 +6,8 @@ import json
 
 from click.testing import CliRunner
 
-from gnmi.cli import _build_tls_config, cli, format_version, load_rc
 from gnmi._env import env
+from gnmi.cli import _build_tls_config, cli, format_version, load_rc
 
 # ---------------------------------------------------------------------------
 # format_version (used by --version)

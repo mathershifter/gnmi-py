@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from gnmi.models import Path, PathElem, Subscription, SubscriptionMode
 from gnmi.protos import gnmi_pb2 as pb

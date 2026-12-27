@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 """
 gnmi.session
@@ -8,29 +7,25 @@ Implementation if gnmi.session API
 
 """
 
-from typing import Sequence, Iterable
+from collections.abc import Iterable, Sequence
 
-from grpc import ssl_channel_credentials, secure_channel, insecure_channel, Channel
-
-from gnmi.protos import gnmi_ext_pb2 as ext_pb
-from gnmi.protos import gnmi_pb2_grpc
-
+from grpc import Channel, insecure_channel, secure_channel, ssl_channel_credentials
 
 from gnmi import util
-
-from gnmi.tls import get_server_certificate, TLSConfig
-
 from gnmi.models.capabilities import CapabilityRequest, CapabilityResponse
-from gnmi.models.get import DataType, GetRequest, GetResponse
 from gnmi.models.encoding import Encoding
+from gnmi.models.get import DataType, GetRequest, GetResponse
 from gnmi.models.model_data import ModelData
-from gnmi.models.path import PathLike, Path
+from gnmi.models.path import Path, PathLike
 from gnmi.models.set import SetRequest, SetResponse
 from gnmi.models.subscribe import SubscribeRequest, SubscribeResponse
 from gnmi.models.subscription import Subscription
 from gnmi.models.subscription_list import SubscriptionList
 from gnmi.models.target import TargetLike, target_factory
 from gnmi.models.update import UpdateList
+from gnmi.protos import gnmi_ext_pb2 as ext_pb
+from gnmi.protos import gnmi_pb2_grpc
+from gnmi.tls import TLSConfig, get_server_certificate
 
 BasicAuth = tuple[str, str]
 

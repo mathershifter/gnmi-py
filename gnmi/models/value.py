@@ -1,21 +1,18 @@
-# -*- coding: utf-8 -*-
 
 
 import enum
-
 import json
-
+from dataclasses import dataclass
 from decimal import Decimal
 from functools import reduce
-from typing import Any, TypeVar, Generic
+from typing import Any, Generic, TypeVar
+
 from google.protobuf import any_pb2
 
-from gnmi.protos import gnmi_pb2 as pb
-from dataclasses import dataclass
-
 from gnmi.decorator import deprecated
-from gnmi.models.model import BaseModel
 from gnmi.models.encoding import EncodingDescriptor
+from gnmi.models.model import BaseModel
+from gnmi.protos import gnmi_pb2 as pb
 from gnmi.util import constantize, get_gnmi_constant
 
 T = TypeVar("T")

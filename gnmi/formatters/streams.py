@@ -1,8 +1,10 @@
 import json
-from gnmi.models.notification import Notification
-from gnmi.util import datetime_from_int64
+
 from rich.console import Console
 from rich.markup import escape
+
+from gnmi.models.notification import Notification
+from gnmi.util import datetime_from_int64
 
 
 class StreamingNotification:

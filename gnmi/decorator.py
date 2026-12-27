@@ -1,10 +1,9 @@
-# -*- coding: utf-8 -*-
 
-import warnings
 import functools
+import warnings
 
-from gnmi.exceptions import GnmiDeprecationError
 from gnmi._env import env
+from gnmi.exceptions import GnmiDeprecationError
 
 warnings.simplefilter("once", category=PendingDeprecationWarning)
 warnings.simplefilter("once", category=DeprecationWarning)
