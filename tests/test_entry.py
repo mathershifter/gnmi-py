@@ -16,4 +16,4 @@ def test_entry_import_error_prints_message_and_exits(capsys):
             entry_mod.main()
 
         assert exc_info.value.code == 1
-        assert "gnmi[cli]" in capsys.readouterr().out
+        assert "gnmi-py[cli]" in capsys.readouterr().out

@@ -12,7 +12,7 @@ End users:
 ```bash
 pip install git+https://github.com/mathershifter/gnmi-py.git
 # or, for the CLI extras (click+rich):
-pip install "gnmi[cli] @ git+https://github.com/mathershifter/gnmi-py.git"
+pip install "gnmi-py[cli] @ git+https://github.com/mathershifter/gnmi-py.git"
 ```
 
 Developers (this repo uses [`uv`](https://docs.astral.sh/uv/)):

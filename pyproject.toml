@@ -1,6 +1,6 @@
 [project]
-name = "gnmi"
-version = "0.7.4"
+name = "gnmi-py"
+version = "0.8.0"
 maintainers = [{name = "Jesse Mather", email = "jrmather@protonmail.com"}]
 license = "MIT"
 license-files = ["LICENSE"]

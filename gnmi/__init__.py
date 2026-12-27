@@ -1,6 +1,6 @@
 from importlib.metadata import version
 
-__version__ = version("gnmi")
+__version__ = version("gnmi-py")
 
 
 from gnmi._env import env
