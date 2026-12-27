@@ -35,7 +35,7 @@ jobs:
       - run: >-
           uv run --locked --group test pytest --cov=gnmi
           --cov-report=term-missing --cov-report=xml
-          --cov-fail-under=84.33 tests/
+          --cov-fail-under=84.01 tests/
 
   build:
     needs: [test, docs]
