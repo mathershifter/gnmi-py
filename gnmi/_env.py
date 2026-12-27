@@ -32,7 +32,9 @@ def _coerce_bool(val):
     return bool(val)
 
 
-def _coerce_list(val, default: list[str] = []):
+def _coerce_list(val, default: list[str] | None = None):
+    if default is None:
+        default = []
     if isinstance(val, list):
         return val
     if isinstance(val, str):

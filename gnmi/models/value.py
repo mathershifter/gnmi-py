@@ -5,7 +5,7 @@ import json
 from dataclasses import dataclass
 from decimal import Decimal
 from functools import reduce
-from typing import Any, Generic, TypeVar
+from typing import Any, TypeVar
 
 from google.protobuf import any_pb2
 
@@ -124,7 +124,7 @@ class ValueType(enum.Enum):
 
 
 @dataclass
-class Value(Generic[T], BaseModel[pb.TypedValue]):
+class Value[T](BaseModel[pb.TypedValue]):
     """A typed gNMI leaf value.
 
     Wraps a Python payload (``val``) with an explicit ``val_type``
@@ -224,7 +224,7 @@ class Value(Generic[T], BaseModel[pb.TypedValue]):
         elif v.HasField("uint_val"):
             return Value(v.uint_val, ValueType.UINT_VAL)
         else:
-            raise ValueError("Unhandled typed value %s" % v)
+            raise ValueError(f"Unhandled typed value {v}")
 
 
 class ValueJsonEncoder(json.JSONEncoder):
@@ -257,7 +257,7 @@ def value_type_factory(typ: ValueType | str) -> ValueType:
     elif isinstance(typ, str):
         return ValueType.from_str(typ)
     else:
-        raise ValueError("Unhandled typed value %s" % typ)
+        raise ValueError(f"Unhandled typed value {typ}")
 
 
 def value_factory(v: Any) -> Value:
@@ -273,7 +273,7 @@ def value_factory(v: Any) -> Value:
         # guess we'll have to guess
         return Value(v, ValueType.from_val(v))
 
-    raise ValueError("Unhandled value %s" % v)
+    raise ValueError(f"Unhandled value {v}")
 
 
 # @deprecated()

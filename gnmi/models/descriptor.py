@@ -1,7 +1,7 @@
 
 import datetime
 import enum
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 from gnmi.util import parse_duration
 
@@ -30,7 +30,7 @@ class Duration:
 E = TypeVar("E", bound=enum.Enum)
 
 
-class Enum(Generic[E]):
+class Enum[E: enum.Enum]:
     def __init__(self, *, default: E):
         self._default: E = default
 

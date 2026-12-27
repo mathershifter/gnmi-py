@@ -1,7 +1,6 @@
 
 import ipaddress
 from dataclasses import dataclass, field
-from typing import TypeAlias
 
 from gnmi.models.model import BaseModel
 from gnmi.protos import target_pb2 as pb
@@ -49,7 +48,7 @@ class Target(BaseModel[pb.Target]):
             raise ValueError(f"Invalid target address, missing port: {self.hostaddr}")
 
 
-TargetLike: TypeAlias = Target | pb.Target | str | tuple[str, int]
+type TargetLike = Target | pb.Target | str | tuple[str, int]
 
 
 class TargetDescriptor:

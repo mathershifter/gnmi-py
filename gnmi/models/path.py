@@ -1,7 +1,6 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import TypeAlias
 
 from gnmi.models.model import BaseModel
 from gnmi.protos import gnmi_pb2 as pb
@@ -62,7 +61,7 @@ class Path(BaseModel[pb.Path]):
             path = "/" + path
 
         if self.origin:
-            path = ":".join([self.origin, path])
+            path = f"{self.origin}:{path}"
         return path
 
     def __truediv__(self, scalar):
@@ -123,7 +122,7 @@ class Path(BaseModel[pb.Path]):
         return cls(p, v.origin, v.target)
 
 
-PathLike: TypeAlias = str | Path | pb.Path
+type PathLike = str | Path | pb.Path
 
 
 class PathDescriptor:

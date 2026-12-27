@@ -1,11 +1,11 @@
-from typing import Generic, Protocol, TypeVar
+from typing import Protocol, TypeVar
 
 from gnmi.models.model import BaseModel
 
 T = TypeVar("T", bound=BaseModel, contravariant=True)
 
 
-class Sinker(Protocol, Generic[T]):
+class Sinker[T: BaseModel](Protocol):
     def send(self, data: T) -> None: ...
 
 

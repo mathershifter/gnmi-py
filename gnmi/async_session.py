@@ -111,8 +111,8 @@ class AsyncSession:
         prefix: PathLike | None = None,
         encoding: Encoding | str | int = Encoding.JSON,
         data_type: DataType | str | int = DataType.ALL,
-        models: list[ModelData] = [],
-        extensions: list[ext_pb.Extension] = [],
+        models: list[ModelData] | None = None,
+        extensions: list[ext_pb.Extension] | None = None,
     ) -> GetResponse:
         r"""Get snapshot of state from the target
 
@@ -149,6 +149,10 @@ class AsyncSession:
         :rtype: gnmi.models.get.GetResponse
         """
 
+        if extensions is None:
+            extensions = []
+        if models is None:
+            models = []
         _gr = GetRequest(
             prefix=prefix,
             paths=paths,
@@ -165,9 +169,9 @@ class AsyncSession:
         self,
         prefix: PathLike | None = None,
         deletes: Sequence[PathLike] = [],
-        replacements: UpdateList = [],
-        updates: UpdateList = [],
-        union_replacements: UpdateList = [],
+        replacements: UpdateList = None,
+        updates: UpdateList = None,
+        union_replacements: UpdateList = None,
     ) -> SetResponse:
         r"""Set: set, update or delete value from specified path
 
@@ -191,6 +195,12 @@ class AsyncSession:
         :rtype: gnmi.models.set.SetResponse
         """
 
+        if union_replacements is None:
+            union_replacements = []
+        if updates is None:
+            updates = []
+        if replacements is None:
+            replacements = []
         _sr = SetRequest(
             prefix=prefix,
             deletes=deletes,

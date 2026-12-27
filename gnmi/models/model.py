@@ -1,13 +1,13 @@
 
 from abc import abstractmethod
 from dataclasses import dataclass
-from typing import Generic, Protocol, TypeVar
+from typing import Protocol, TypeVar
 
 T = TypeVar("T")
 
 
 @dataclass
-class BaseModel(Protocol, Generic[T]):
+class BaseModel[T](Protocol):
     @abstractmethod
     def encode(self) -> T: ...
 

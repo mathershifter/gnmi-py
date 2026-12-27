@@ -77,10 +77,9 @@ def update_factory(update: UpdateItem_) -> Update:
     if isinstance(update, pb.Update):
         return Update.decode(update)
 
-    if isinstance(update, tuple):
-        if len(update) >= 2:
-            dups = update[2] if len(update) == 3 else 0
-            path = path_factory(update[0])
-            return Update(path, update[1], dups)
+    if isinstance(update, tuple) and len(update) >= 2:
+        dups = update[2] if len(update) == 3 else 0
+        path = path_factory(update[0])
+        return Update(path, update[1], dups)
 
     raise ValueError("Invalid update format")

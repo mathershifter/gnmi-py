@@ -156,8 +156,7 @@ def get(
     ) as sess:
         rsp = sess.get(paths, prefix=prefix, encoding=encoding, data_type=data_type)
 
-        for notif in rsp.notifications:
-            yield notif
+        yield from rsp.notifications
 
 
 async def aget(
