@@ -1,5 +1,3 @@
-
-
 from dataclasses import dataclass, field
 
 from gnmi.models.model import BaseModel
@@ -19,7 +17,7 @@ class Notification(BaseModel[pb.Notification]):
     """
 
     timestamp: int
-    prefix: PathDescriptor = PathDescriptor(default=None)
+    prefix: PathDescriptor = PathDescriptor(default=None)  # noqa: RUF009  # Descriptor requires __set_name__.
     deletes: Paths = field(default=Paths())
     updates: Updates = field(default=Updates())
     atomic: bool = False

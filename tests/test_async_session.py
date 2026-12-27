@@ -1,5 +1,3 @@
-
-
 """Coverage for gnmi.async_session.AsyncSession.
 
 The grpc.aio client can talk to the same sync stub server used by
@@ -71,6 +69,25 @@ async def test_async_set_round_trips_all_ops(stub_server):
         await sess._channel.close(None)
 
     assert [r.op.name for r in resp.responses] == ["DELETE", "REPLACE", "UPDATE"]
+
+
+async def test_async_set_accepts_none_for_optional_ops(stub_server):
+    sess = AsyncSession(stub_server.target, insecure=True)
+    try:
+        await sess.set(
+            deletes=None,
+            replacements=None,
+            updates=None,
+            union_replacements=None,
+        )
+    finally:
+        await sess._channel.close(None)
+
+    req = stub_server.servicer.last_set_request
+    assert not req.delete
+    assert not req.replace
+    assert not req.update
+    assert not req.union_replace
 
 
 async def test_async_subscribe_streams_then_sync(stub_server):

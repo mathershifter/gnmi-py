@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 from gnmi._env import _coerce_bool, _coerce_list, _coerce_type, _load

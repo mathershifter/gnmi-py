@@ -1,5 +1,3 @@
-
-
 from dataclasses import dataclass
 from typing import Any
 
@@ -9,11 +7,9 @@ from gnmi.protos import gnmi_pb2 as pb
 
 
 @deprecated(
-    
-        "Deprecated in favour of using the "
-        "google.golang.org/genproto/googleapis/rpc/status"
-        "message in the RPC response."
-    
+    "Deprecated in favour of using the "
+    "google.golang.org/genproto/googleapis/rpc/status"
+    "message in the RPC response."
 )
 @dataclass
 class Error(BaseModel[pb.Error]):

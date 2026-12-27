@@ -1,5 +1,3 @@
-
-
 from gnmi.models.path import Path, PathElem, parse_elem, split_path
 from gnmi.protos import gnmi_pb2 as pb
 

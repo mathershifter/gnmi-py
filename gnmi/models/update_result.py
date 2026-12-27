@@ -1,4 +1,3 @@
-
 import enum
 from dataclasses import dataclass
 
@@ -44,7 +43,7 @@ class OperationDescriptor:
 
 @dataclass
 class UpdateResult(BaseModel[pb.UpdateResult]):
-    path: PathDescriptor = PathDescriptor()
+    path: PathDescriptor = PathDescriptor()  # noqa: RUF009  # Descriptor requires __set_name__.
     op: OperationDescriptor = OperationDescriptor()
     timestamp: int | None = None
     error: Error | None = None
@@ -58,7 +57,7 @@ class UpdateResult(BaseModel[pb.UpdateResult]):
         elif isinstance(op, Operation):
             return op
         else:
-            raise ValueError("Invalid operation type")
+            raise TypeError("Invalid operation type")
 
     def encode(self) -> pb.UpdateResult:
         return pb.UpdateResult(

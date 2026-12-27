@@ -168,10 +168,10 @@ class AsyncSession:
     async def set(
         self,
         prefix: PathLike | None = None,
-        deletes: Sequence[PathLike] = [],
-        replacements: UpdateList = None,
-        updates: UpdateList = None,
-        union_replacements: UpdateList = None,
+        deletes: Sequence[PathLike] | None = None,
+        replacements: UpdateList | None = None,
+        updates: UpdateList | None = None,
+        union_replacements: UpdateList | None = None,
     ) -> SetResponse:
         r"""Set: set, update or delete value from specified path
 
@@ -201,6 +201,8 @@ class AsyncSession:
             updates = []
         if replacements is None:
             replacements = []
+        if deletes is None:
+            deletes = []
         _sr = SetRequest(
             prefix=prefix,
             deletes=deletes,

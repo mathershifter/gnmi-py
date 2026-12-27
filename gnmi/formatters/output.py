@@ -1,8 +1,6 @@
-from typing import Protocol, TypeVar
+from typing import Protocol
 
 from gnmi.models.model import BaseModel
-
-T = TypeVar("T", bound=BaseModel, contravariant=True)
 
 
 class Sinker[T: BaseModel](Protocol):

@@ -1,4 +1,3 @@
-
 import pytest
 
 from gnmi.models.subscribe import Poll, SubscribeRequest, SubscribeResponse
@@ -88,8 +87,8 @@ def test_subscribe_response_error_decode():
                 error=pb.Error(code=3, message="boom"),
             )
         )
-        assert decoded.error is not None
-        assert decoded.error.code == 3
+    assert decoded.error is not None
+    assert decoded.error.code == 3
 
 
 # ---------------------------------------------------------------------------

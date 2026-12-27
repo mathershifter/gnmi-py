@@ -17,8 +17,9 @@ API
    :maxdepth: 2
 
    api
+   async_session
 
-Modelss
+Models
 ===================
 
 .. toctree::
@@ -26,7 +27,7 @@ Modelss
 
    models
 
-Session 
+Session
 ===================
 
 .. toctree::

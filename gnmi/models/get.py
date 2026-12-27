@@ -1,4 +1,3 @@
-
 import enum
 from dataclasses import dataclass, field
 
@@ -47,10 +46,10 @@ class DataTypeDescriptor:
 
 @dataclass
 class GetRequest(BaseModel[pb.GetRequest]):
-    prefix: PathDescriptor = PathDescriptor()
+    prefix: PathDescriptor = PathDescriptor()  # noqa: RUF009  # Descriptor requires __set_name__.
     paths: Paths = field(default=Paths())
     type: DataTypeDescriptor = DataTypeDescriptor()
-    encoding: EncodingDescriptor = EncodingDescriptor()
+    encoding: EncodingDescriptor = EncodingDescriptor()  # noqa: RUF009  # Descriptor requires __set_name__.
     models: list[ModelData] = field(default_factory=list)
     extensions: list[ext_pb2.Extension] = field(default_factory=list)
 

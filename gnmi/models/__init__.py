@@ -1,5 +1,3 @@
-
-
 from gnmi.models.capabilities import CapabilityRequest, CapabilityResponse
 from gnmi.models.encoding import Encoding
 from gnmi.models.error import Error

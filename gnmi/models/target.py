@@ -1,4 +1,3 @@
-
 import ipaddress
 from dataclasses import dataclass, field
 

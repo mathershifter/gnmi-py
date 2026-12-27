@@ -31,11 +31,13 @@ def get_server_certificate(
 ) -> bytes | None:
     hostaddr, port = t.hostaddr, t.port
     context = context if context else ssl.create_default_context()
-    with socket.create_connection((hostaddr, port)) as conn:
-        with context.wrap_socket(conn, server_hostname=hostaddr) as sconn:
-            cert = sconn.getpeercert(binary_form=True)
-            if not cert:
-                return None
-            if pem:
-                return ssl.DER_cert_to_PEM_cert(cert).encode()
-            return cert
+    with (
+        socket.create_connection((hostaddr, port)) as conn,
+        context.wrap_socket(conn, server_hostname=hostaddr) as sconn,
+    ):
+        cert = sconn.getpeercert(binary_form=True)
+        if not cert:
+            return None
+        if pem:
+            return ssl.DER_cert_to_PEM_cert(cert).encode()
+        return cert

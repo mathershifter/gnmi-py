@@ -1,5 +1,3 @@
-
-
 import enum
 import json
 from dataclasses import dataclass
@@ -40,7 +38,8 @@ class Decimal64(BaseModel[pb.Decimal64]):
     def exponent(self) -> int:
         exp = self.dec.as_tuple().exponent
         if not isinstance(exp, int):
-            raise ValueError("not handling 'inf' or 'nan' exponents")
+            # The Decimal exponent is a value constraint, not an input type error.
+            raise ValueError("not handling 'inf' or 'nan' exponents")  # noqa: TRY004
 
         return int(self.dec.as_tuple().exponent)
 
@@ -172,9 +171,13 @@ class Value[T](BaseModel[pb.TypedValue]):
             else:
                 params["any_val"] = any_pb2.Any(value=str(self.val).encode("utf-8"))
         elif val_type == ValueType.JSON_VAL:
-            params["json_val"] = json.dumps(self.val, cls=ValueJsonEncoder).encode("utf-8")
+            params["json_val"] = json.dumps(self.val, cls=ValueJsonEncoder).encode(
+                "utf-8"
+            )
         elif val_type == ValueType.JSON_IETF_VAL:
-            params["json_ietf_val"] = json.dumps(self.val, cls=ValueJsonEncoder).encode("utf-8")
+            params["json_ietf_val"] = json.dumps(self.val, cls=ValueJsonEncoder).encode(
+                "utf-8"
+            )
         elif val_type == ValueType.LEAFLIST_VAL and isinstance(self.val, list):
             sl = []
             for v in list(self.val):
@@ -257,7 +260,7 @@ def value_type_factory(typ: ValueType | str) -> ValueType:
     elif isinstance(typ, str):
         return ValueType.from_str(typ)
     else:
-        raise ValueError(f"Unhandled typed value {typ}")
+        raise TypeError(f"Unhandled typed value {typ}")
 
 
 def value_factory(v: Any) -> Value:

@@ -1,4 +1,3 @@
-
 from dataclasses import dataclass
 
 from gnmi.models.model import BaseModel

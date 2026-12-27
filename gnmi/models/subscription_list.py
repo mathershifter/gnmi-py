@@ -1,4 +1,3 @@
-
 import enum
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -73,9 +72,9 @@ class SubscriptionList(BaseModel[pb.SubscriptionList]):
     """
 
     subscriptions: Subscriptions = field(default=Subscriptions())
-    prefix: PathDescriptor = PathDescriptor()
-    encoding: Enum[Encoding] = Enum(default=Encoding.JSON)
-    mode: Enum[SubscriptionListMode] = Enum(default=SubscriptionListMode.STREAM)
+    prefix: PathDescriptor = PathDescriptor()  # noqa: RUF009  # Descriptor requires __set_name__.
+    encoding: Enum[Encoding] = Enum(default=Encoding.JSON)  # noqa: RUF009  # Descriptor requires __set_name__.
+    mode: Enum[SubscriptionListMode] = Enum(default=SubscriptionListMode.STREAM)  # noqa: RUF009  # Descriptor requires __set_name__.
     allow_aggregation: bool = False
     qos: int = 0
     updates_only: bool = False

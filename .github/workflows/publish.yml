@@ -14,6 +14,9 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v7
@@ -22,13 +25,28 @@ jobs:
           prune-cache: false
       - uses: actions/setup-python@v6
         with:
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --locked --group test --all-extras
+      - run: uv run --locked --group test ruff check .
+      - run: uv run --locked --group test ruff format --check .
+      - run: >-
+          uv run --locked --group test pytest --cov=gnmi
+          --cov-report=term-missing --cov-report=xml
+          --cov-fail-under=84.33 tests/
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-python@v6
+        with:
           python-version: "3.12"
-      - run: uv sync --group test --all-extras
-      - run: uv run --locked --group test ruff check
-      - run: uv run --locked --group test pytest tests/
+      - run: uv sync --locked --group dev --all-extras
+      - run: uv run --locked --group dev sphinx-build -W -b html docs docs/_build/html
 
   build:
-    needs: test
+    needs: [test, docs]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -38,7 +56,7 @@ jobs:
           prune-cache: false
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.10"
+          python-version: "3.12"
       - name: Verify tag matches package version
         run: |
           set -euo pipefail
@@ -54,6 +72,11 @@ jobs:
           fi
       - run: uv build
       - run: uvx --from twine twine check dist/*
+      - name: Verify built wheel installs cleanly
+        run: |
+          uv venv /tmp/gnmi-install-check
+          uv pip install --python /tmp/gnmi-install-check/bin/python dist/*.whl
+          /tmp/gnmi-install-check/bin/python -c "import gnmi; print(gnmi.__version__)"
       - uses: actions/upload-artifact@v7
         with:
           name: python-package-distributions

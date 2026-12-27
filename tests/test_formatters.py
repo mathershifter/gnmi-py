@@ -1,4 +1,3 @@
-
 import json
 
 from gnmi.formatters.json import JsonCapabilities, JsonNotification

@@ -1,5 +1,3 @@
-
-
 import json
 
 from gnmi.models.capabilities import CapabilityResponse

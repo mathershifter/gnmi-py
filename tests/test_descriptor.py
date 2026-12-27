@@ -1,4 +1,3 @@
-
 import enum
 from dataclasses import dataclass
 
@@ -13,7 +12,7 @@ def test_enum_descriptor():
 
     @dataclass
     class TestEnumDescriptor:
-        value: Enum[TestEnum] = Enum(default=TestEnum.A)
+        value: Enum[TestEnum] = Enum(default=TestEnum.A)  # noqa: RUF009  # Descriptor requires __set_name__.
 
     t = TestEnumDescriptor(value="B")
     assert t.value == TestEnum.B
@@ -31,7 +30,7 @@ def test_enum_descriptor_invalid_type_raises():
 
     @dataclass
     class TestEnumDescriptor:
-        value: Enum[TestEnum] = Enum(default=TestEnum.A)
+        value: Enum[TestEnum] = Enum(default=TestEnum.A)  # noqa: RUF009  # Descriptor requires __set_name__.
 
     import pytest
 
@@ -46,7 +45,7 @@ def test_duration_descriptor_with_timedelta():
 
     @dataclass
     class Timed:
-        dur: Duration = Duration(default=0)
+        dur: Duration = Duration(default=0)  # noqa: RUF009  # Descriptor requires __set_name__.
 
     t = Timed(dur=datetime.timedelta(seconds=5))
     assert t.dur == 5_000_000_000
@@ -57,7 +56,7 @@ def test_duration_descriptor_with_string():
 
     @dataclass
     class Timed:
-        dur: Duration = Duration(default=0)
+        dur: Duration = Duration(default=0)  # noqa: RUF009  # Descriptor requires __set_name__.
 
     t = Timed(dur="1s")
     assert t.dur == 1_000_000_000
@@ -68,7 +67,7 @@ def test_duration_descriptor_with_int():
 
     @dataclass
     class Timed:
-        dur: Duration = Duration(default=0)
+        dur: Duration = Duration(default=0)  # noqa: RUF009  # Descriptor requires __set_name__.
 
     t = Timed(dur=500)
     assert t.dur == 500

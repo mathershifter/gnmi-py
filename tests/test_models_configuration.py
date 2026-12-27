@@ -1,4 +1,3 @@
-
 from gnmi.models.configuration import Configuration
 from gnmi.models.target import Target
 from gnmi.protos import target_pb2 as pb

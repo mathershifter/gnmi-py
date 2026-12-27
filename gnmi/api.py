@@ -1,4 +1,3 @@
-
 from collections.abc import AsyncGenerator, AsyncIterable, Iterable, Sequence
 
 from gnmi.async_session import AsyncSession
