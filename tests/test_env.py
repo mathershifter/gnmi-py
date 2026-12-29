@@ -71,6 +71,21 @@ def test_load_reads_env_var(monkeypatch):
     assert e.GNMIP_USER == "testuser"
 
 
+def test_load_preserves_target_host_and_port(monkeypatch):
+    monkeypatch.setenv("GNMIP_TARGET", "localhost:9339")
+    assert _load().GNMIP_TARGET == "localhost:9339"
+
+
+def test_live_target_requires_explicit_environment_value(monkeypatch):
+    from tests.conftest import _has_live_target
+
+    monkeypatch.delenv("GNMIP_TARGET", raising=False)
+    assert _has_live_target() is False
+
+    monkeypatch.setenv("GNMIP_TARGET", "localhost:9339")
+    assert _has_live_target() is True
+
+
 def test_load_coerces_bool_env_var(monkeypatch):
     monkeypatch.setenv("GNMIP_INSECURE", "true")
     e = _load()

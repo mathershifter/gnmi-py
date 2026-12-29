@@ -1,4 +1,5 @@
 import asyncio
+import os
 from concurrent import futures
 
 import grpc
@@ -10,14 +11,20 @@ from gnmi.protos import gnmi_pb2 as pb
 from gnmi.protos import gnmi_pb2_grpc
 from gnmi.session import TLSConfig
 
+
 # When no live gNMI device is provided, fall back to the in-process stub
 # server below. Tests that fundamentally need a real device (state
 # mutation, deadline-driven streaming) should gate on HAS_LIVE_TARGET.
-HAS_LIVE_TARGET: bool = bool(env.GNMIP_TARGET)
+def _has_live_target() -> bool:
+    """Only opt in to integration tests when a target is explicitly configured."""
+    return bool(os.getenv("GNMIP_TARGET"))
+
+
+HAS_LIVE_TARGET: bool = _has_live_target()
 
 requires_live_target = pytest.mark.skipif(
     not HAS_LIVE_TARGET,
-    reason="requires a live gNMI target (set GNMI_TARGET to enable)",
+    reason="requires a live gNMI target (set GNMIP_TARGET to enable)",
 )
 
 
@@ -220,7 +227,7 @@ def stub_target(stub_server) -> str:
 @pytest.fixture
 def target(request) -> str:
     if HAS_LIVE_TARGET:
-        return env.GNMIP_TARGET[0]
+        return env.GNMIP_TARGET
     return request.getfixturevalue("stub_server").target
 
 
