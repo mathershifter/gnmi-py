@@ -32,7 +32,7 @@ from gnmi.util import escape_string, oneof, parse_duration
 # get_server_cert=True contract — early TLS-validation handshake
 # ---------------------------------------------------------------------------
 #
-# (AUDIT.md bug #3 rescinded after re-read: get_server_certificate performs
+# (AUDIT.md bug #3 rescinded after re-read: _get_server_certificate performs
 # an SSL handshake against the user-provided CA and returns the parsed peer
 # cert via ssl.getpeercert() — it's a validation step, not a retrieval, and
 # the dict isn't a drop-in root_cert.)
@@ -43,6 +43,7 @@ from gnmi.util import escape_string, oneof, parse_duration
 
 def test_session_get_server_cert_invokes_handshake():
     from gnmi import session as session_mod
+    from gnmi import tls as tls_mod
     from gnmi.session import Session, TLSConfig
 
     tls = TLSConfig(
@@ -60,10 +61,10 @@ def test_session_get_server_cert_invokes_handshake():
             return_value=mock.sentinel.ctx,
         ),
         mock.patch.object(
-            session_mod, "get_server_certificate", return_value={"subject": ()}
+            tls_mod, "_get_server_certificate", return_value=b"fetched-pem"
         ) as fake_fetch,
         mock.patch.object(
-            session_mod, "ssl_channel_credentials", return_value=mock.sentinel.creds
+            tls_mod, "ssl_channel_credentials", return_value=mock.sentinel.creds
         ),
         mock.patch.object(session_mod, "secure_channel", return_value=mock.MagicMock()),
     ):
@@ -81,10 +82,11 @@ def test_session_get_server_cert_invokes_handshake():
 
 def test_session_get_server_cert_propagates_validation_failure():
     """A handshake failure during the validation step must surface — it
-    must not be swallowed by `_ = get_server_certificate(...)`."""
+    must not be swallowed by `_ = _get_server_certificate(...)`."""
     import ssl
 
     from gnmi import session as session_mod
+    from gnmi import tls as tls_mod
     from gnmi.session import Session, TLSConfig
 
     tls = TLSConfig(
@@ -102,8 +104,8 @@ def test_session_get_server_cert_propagates_validation_failure():
             return_value=mock.sentinel.ctx,
         ),
         mock.patch.object(
-            session_mod,
-            "get_server_certificate",
+            tls_mod,
+            "_get_server_certificate",
             side_effect=ssl.SSLCertVerificationError("validation failed"),
         ),
         mock.patch.object(session_mod, "secure_channel", return_value=mock.MagicMock()),
