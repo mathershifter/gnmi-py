@@ -2,12 +2,12 @@ import enum
 import json
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from google.protobuf import any_pb2
 
 from gnmi.decorator import deprecated
-from gnmi.models.encoding import EncodingDescriptor
+from gnmi.models.encoding import Encoding, EncodingDescriptor
 from gnmi.models.model import BaseModel
 from gnmi.protos import gnmi_pb2 as pb
 from gnmi.util import constantize, get_gnmi_constant
@@ -177,7 +177,6 @@ class Value[T](BaseModel[pb.TypedValue]):
             raise TypeError(f"Unsupported type for JSON serialization: {type(v)}")
 
     def encode(self) -> pb.TypedValue:
-        params = {}
         val_type = self.val_type
         # value = self.val
         if not val_type:
@@ -185,35 +184,40 @@ class Value[T](BaseModel[pb.TypedValue]):
 
         if val_type == ValueType.ANY_VAL:
             if isinstance(self.val, bytes):
-                params["any_val"] = any_pb2.Any(value=self.val)
+                any_value = any_pb2.Any(value=self.val)
             else:
-                params["any_val"] = any_pb2.Any(value=str(self.val).encode("utf-8"))
+                any_value = any_pb2.Any(value=str(self.val).encode("utf-8"))
+            return pb.TypedValue(any_val=any_value)
         elif val_type == ValueType.JSON_VAL:
-            params["json_val"] = json.dumps(self.val, cls=ValueJsonEncoder).encode(
-                "utf-8"
+            return pb.TypedValue(
+                json_val=json.dumps(self.val, cls=ValueJsonEncoder).encode("utf-8")
             )
         elif val_type == ValueType.JSON_IETF_VAL:
-            params["json_ietf_val"] = json.dumps(self.val, cls=ValueJsonEncoder).encode(
-                "utf-8"
+            return pb.TypedValue(
+                json_ietf_val=json.dumps(self.val, cls=ValueJsonEncoder).encode("utf-8")
             )
         elif val_type == ValueType.LEAFLIST_VAL and isinstance(self.val, list):
-            sl = []
+            elements: list[pb.TypedValue] = []
             for v in list(self.val):
                 if not isinstance(v, Value):
                     v = Value(v, ValueType.from_val(v))
-                sl.append(v.encode())
-            params["leaflist_val"] = pb.ScalarArray(element=sl)
+                elements.append(v.encode())
+            return pb.TypedValue(leaflist_val=pb.ScalarArray(element=elements))
         elif val_type == ValueType.DECIMAL_VAL:
             if not isinstance(self.val, Decimal):
                 raise TypeError("DECIMAL_VAL requires a Decimal value")
-            params["decimal_val"] = pb.Decimal64(
-                digits=_decimal64_digits(self.val),
-                precision=_decimal64_precision(self.val),
+            return pb.TypedValue(
+                decimal_val=pb.Decimal64(
+                    digits=_decimal64_digits(self.val),
+                    precision=_decimal64_precision(self.val),
+                )
             )
         else:
-            params[self.val_type.name.lower()] = self.val
+            typed_value = pb.TypedValue()
+            setattr(typed_value, val_type.name.lower(), self.val)
+            return typed_value
 
-        return pb.TypedValue(**params)
+        raise AssertionError(f"Unhandled value type {val_type}")
 
     @classmethod
     def decode(cls, v: pb.TypedValue) -> "Value":
@@ -306,11 +310,11 @@ def value_factory(v: Any) -> Value:
 @dataclass
 class LegacyValue(BaseModel[pb.Value]):
     value: bytes
-    type: EncodingDescriptor
+    type: Encoding = cast(Encoding, EncodingDescriptor())  # noqa: RUF009  # Descriptor requires __set_name__.
 
     def encode(self) -> pb.Value:
         return pb.Value(value=self.value, type=get_gnmi_constant(self.type.name))
 
     @classmethod
     def decode(cls, v: pb.Value) -> "LegacyValue":
-        return LegacyValue(v.value, v.type)
+        return LegacyValue(v.value, Encoding(v.type))

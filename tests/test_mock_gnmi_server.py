@@ -27,6 +27,7 @@ def test_mock_server_get_reads_seeded_telemetry(mock_gnmi_server):
     values = {
         str(update.path): update.value.value
         for notification in response.notifications
+        if notification is not None
         for update in notification.updates
     }
     assert values == {
@@ -47,6 +48,7 @@ def test_mock_server_once_subscription_reads_seeded_telemetry(mock_gnmi_server):
         update
         for response in responses
         if not response.sync_response
+        if response.update is not None
         for update in response.update.updates
     ]
     assert all(isinstance(update, Update) for update in updates)

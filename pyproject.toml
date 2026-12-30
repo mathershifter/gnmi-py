@@ -40,7 +40,9 @@ dev = [
     {include-group = "test"},
     "grpc-stubs>=1.53.0.6",
     "grpcio-tools>=1.81.0",
+    "mypy>=1.18.2,<3",
     "sphinx>=7.4.7",
+    "types-toml",
     "types-protobuf>=7.34.1",
     "types-pyyaml>=6.0.12.20260518",
 ]
@@ -52,9 +54,8 @@ dev = [
 [project.scripts]
 gnmip = "gnmi:entry.main"
 
-# [tool.setuptools.packages.find]
-# where = []
-# exclude = ["tests", "tests.*"]
+[tool.setuptools.packages.find]
+include = ["gnmi*"]
 
 [tool.pytest.ini_options]
 junit_family = "xunit2"
@@ -62,6 +63,7 @@ filterwarnings = [
     "ignore::DeprecationWarning:google.*"
 ]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 exclude = [
@@ -91,6 +93,7 @@ commands = [
 warn_return_any = true
 warn_unused_configs = true
 check_untyped_defs = true
+mypy_path = "stubs"
 exclude = [
     "protos",
     "^protos/.*\\.py$"

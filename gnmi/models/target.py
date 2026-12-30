@@ -1,5 +1,6 @@
 import ipaddress
 from dataclasses import dataclass, field
+from typing import cast
 
 from gnmi.models.model import BaseModel
 from gnmi.protos import target_pb2 as pb
@@ -55,7 +56,7 @@ class TargetDescriptor:
         self._name = "_" + name
 
     def __get__(self, obj, objtype=None) -> Target:
-        return getattr(obj, self._name)
+        return cast(Target, getattr(obj, self._name))
 
     def __set__(self, obj, value: TargetLike):
         value = target_factory(value)

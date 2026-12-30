@@ -1,4 +1,12 @@
-from gnmi.models.target import Target, _split_addr_port, target_factory
+from typing import cast
+
+from gnmi.models.target import (
+    Target,
+    TargetDescriptor,
+    TargetLike,
+    _split_addr_port,
+    target_factory,
+)
 from gnmi.protos import target_pb2 as pb
 
 
@@ -70,7 +78,7 @@ def test_target_factory_invalid_type_raises():
     import pytest
 
     with pytest.raises(TypeError):
-        target_factory(12345)
+        target_factory(cast(TargetLike, 12345))
 
 
 def test_split_addr_port():
@@ -105,3 +113,20 @@ def test_split_addr_port():
         t, want = test
         got = _split_addr_port(t)
         assert got == want, f"split_addr_port({t!r}) == {got!r}, want {want!r}"
+
+
+def test_target_descriptor_converts_inputs_and_returns_target():
+    class HasTarget:
+        target = TargetDescriptor()
+
+        def __init__(self, target):
+            self.target = target
+
+    original = Target(hostaddr="router", port=6030)
+    from_model = HasTarget(original)
+    from_proto = HasTarget(pb.Target(addresses=["router:6031"]))
+    from_tuple = HasTarget(("router", 6032))
+
+    assert from_model.target is original
+    assert from_proto.target == Target(hostaddr="router", port=6031)
+    assert from_tuple.target == Target(hostaddr="router", port=6032)

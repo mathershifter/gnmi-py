@@ -356,7 +356,13 @@ def test_session_context_manager_closes_channel(stub_target):
     # gRPC channels don't expose an is_closed property, but calling
     # an RPC on a closed channel raises.
     with pytest.raises(ValueError, match="closed channel"):
-        list(channel.unary_unary("/gnmi.gNMI/Capabilities")(b""))
+        list(
+            channel.unary_unary(
+                "/gnmi.gNMI/Capabilities",
+                request_serializer=lambda request: request,
+                response_deserializer=lambda response: response,
+            )(b"")
+        )
 
 
 # ---------------------------------------------------------------------------

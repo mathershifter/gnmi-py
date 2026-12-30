@@ -35,7 +35,7 @@ jobs:
       - run: >-
           uv run --locked --group test pytest --cov=gnmi
           --cov-report=term-missing --cov-report=xml
-          --cov-fail-under=84.01 tests/
+          --cov-fail-under=90 tests/
 
   build:
     needs: [test, docs]
@@ -63,5 +63,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv sync --locked --group dev --all-extras
+      - run: uv run --locked --group dev mypy .
       - run: uv run --locked --group dev sphinx-build -W -b html docs docs/_build/html
 

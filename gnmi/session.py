@@ -7,6 +7,7 @@ Implementation if gnmi.session API
 """
 
 from collections.abc import Iterable, Sequence
+from typing import Self
 
 from grpc import Channel, insecure_channel, secure_channel
 
@@ -63,7 +64,7 @@ class Session:
 
         self._stub = gnmi_pb2_grpc.gNMIStub(self._channel)  # type: ignore
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):

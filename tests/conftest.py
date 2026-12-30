@@ -1,6 +1,8 @@
 import asyncio
 import os
+from collections.abc import Callable, Generator
 from concurrent import futures
+from typing import cast
 
 import grpc
 import pytest
@@ -173,9 +175,9 @@ class _StubServer:
 
 
 @pytest.fixture
-def stub_server_factory():
+def stub_server_factory() -> Generator[Callable[[], _StubServer], None, None]:
     """Create isolated in-process servers and stop them after the test."""
-    servers = []
+    servers: list[_StubServer] = []
 
     def start_server() -> _StubServer:
         servicer = StubGNMIServicer()
@@ -194,12 +196,14 @@ def stub_server_factory():
 
 
 @pytest.fixture
-def stub_server(stub_server_factory):
+def stub_server(stub_server_factory: Callable[[], _StubServer]) -> _StubServer:
     return stub_server_factory()
 
 
 @pytest.fixture
-def mock_gnmi_server_factory(stub_server_factory):
+def mock_gnmi_server_factory(
+    stub_server_factory: Callable[[], _StubServer],
+) -> Callable[[], _StubServer]:
     """Return a factory for servers seeded with deterministic mock telemetry."""
 
     def start_seeded_server() -> _StubServer:
@@ -214,21 +218,23 @@ def mock_gnmi_server_factory(stub_server_factory):
 
 
 @pytest.fixture
-def mock_gnmi_server(mock_gnmi_server_factory):
+def mock_gnmi_server(
+    mock_gnmi_server_factory: Callable[[], _StubServer],
+) -> _StubServer:
     """A deterministic test server with a small seeded telemetry store."""
     return mock_gnmi_server_factory()
 
 
 @pytest.fixture
-def stub_target(stub_server) -> str:
+def stub_target(stub_server: _StubServer) -> str:
     return stub_server.target
 
 
 @pytest.fixture
-def target(request) -> str:
+def target(request: pytest.FixtureRequest) -> str:
     if HAS_LIVE_TARGET:
         return env.GNMIP_TARGET
-    return request.getfixturevalue("stub_server").target
+    return cast(_StubServer, request.getfixturevalue("stub_server")).target
 
 
 @pytest.fixture

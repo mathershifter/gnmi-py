@@ -2,3 +2,6 @@
 omit =
        */.venv/*
        */tests/*
+       # Measure maintained code; these two patterns match generated protoc output.
+       */gnmi/protos/*_pb2.py
+       */gnmi/protos/*_pb2_grpc.py

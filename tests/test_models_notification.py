@@ -1,6 +1,7 @@
 import time
 
 from gnmi.models import Notification
+from gnmi.models.path import Path
 from gnmi.protos import gnmi_pb2 as pb
 
 
@@ -119,3 +120,13 @@ def test_notification():
         assert Notification.decode(want) == notif
         assert notif.encode() == want
         # assert Notification.decode(want) == notif
+
+
+def test_notification_deletes_factory_converts_supported_path_inputs():
+    encoded_path = pb.Path(elem=[pb.PathElem(name="interfaces")])
+
+    paths = Notification.deletes_factory(
+        ["/system", Path.from_str("/state"), encoded_path]
+    )
+
+    assert [str(path) for path in paths] == ["/system", "/state", "/interfaces"]

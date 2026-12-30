@@ -16,6 +16,11 @@ def test_parse_duration():
         assert parse_duration(s) == want
 
 
+def test_parse_duration_rejects_invalid_prefix():
+    with pytest.raises(ValueError, match="Invalid duration"):
+        parse_duration("invalid1s")
+
+
 # ---------------------------------------------------------------------------
 # escape_string (AUDIT.md Testing Nit)
 # ---------------------------------------------------------------------------

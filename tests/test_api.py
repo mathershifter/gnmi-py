@@ -17,6 +17,16 @@ def test_cap(target, is_insecure, tlsconfig):
     assert isinstance(response, CapabilityResponse), "Invalid response"
 
 
+def test_capabilities_accepts_hostname_override(stub_server):
+    response = capabilities(
+        stub_server.target,
+        insecure=True,
+        override="gnmi.example.test",
+    )
+
+    assert response.gnmi_version == "0.10.0-stub"
+
+
 def test_get(target, is_insecure, tlsconfig):
     resp = get(
         target,

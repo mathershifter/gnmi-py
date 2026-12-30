@@ -322,12 +322,15 @@ async def test_async_subscribe_propagates_error_after_partial_response(stub_serv
 
     async with AsyncSession(stub_server.target, insecure=True) as sess:
         stream = sess.subscribe(["/partial"], mode="once")
-        first = await stream.__anext__()
-        assert str(first.update.updates[0].path) == "/partial"
-        assert first.update.updates[0].value.value == "first"
+        iterator = aiter(stream)
+        first = await anext(iterator)
+        assert first.update is not None
+        first_update = first.update.updates[0]
+        assert str(first_update.path) == "/partial"
+        assert first_update.value.value == "first"
 
         with pytest.raises(grpc.RpcError) as ei:
-            await stream.__anext__()
+            await anext(iterator)
 
     assert ei.value.code() == grpc.StatusCode.PERMISSION_DENIED
 

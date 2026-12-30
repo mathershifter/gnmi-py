@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterable, Sequence
+from typing import Self
 
 from grpc.aio import Channel, insecure_channel, secure_channel
 
@@ -40,7 +41,7 @@ class AsyncSession:
 
         self._stub = gnmi_pb2_grpc.gNMIStub(self._channel)
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> Self:
         return self
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):

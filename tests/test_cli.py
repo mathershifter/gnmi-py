@@ -1,12 +1,22 @@
 """Click-based CLI coverage."""
 
+import asyncio
 import json
 
+import click
+import grpc
 import pytest
 from click.testing import CliRunner
 
 from gnmi._env import env
-from gnmi.cli import _build_tls_config, cli, format_version, load_rc
+from gnmi.cli import (
+    _build_tls_config,
+    _new_session,
+    async_command,
+    cli,
+    format_version,
+    load_rc,
+)
 from gnmi.protos import gnmi_pb2 as pb
 
 # ---------------------------------------------------------------------------
@@ -47,6 +57,73 @@ def test_tls_trust_server_config_enables_fetch_and_trust():
 
     assert tls is not None
     assert tls.get_server_cert is True
+
+
+def test_tls_config_reads_all_provided_files(tmp_path):
+    ca = tmp_path / "ca.pem"
+    cert = tmp_path / "client.pem"
+    key = tmp_path / "client.key"
+    ca.write_bytes(b"ca data")
+    cert.write_bytes(b"cert data")
+    key.write_bytes(b"key data")
+
+    tls = _build_tls_config(str(ca), str(cert), str(key), trust_server=False)
+
+    assert tls is not None
+    assert tls.ca_cert == b"ca data"
+    assert tls.client_cert == b"cert data"
+    assert tls.client_key == b"key data"
+
+
+def test_new_session_forwards_auth_tls_and_host_override(monkeypatch):
+    import gnmi.cli as cli_module
+
+    captured = {}
+
+    class SessionSpy:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+    monkeypatch.setattr(cli_module, "AsyncSession", SessionSpy)
+    ctx = click.Context(
+        cli,
+        obj={
+            "username": "admin",
+            "password": None,
+            "tls_ca": "",
+            "tls_cert": "",
+            "tls_key": "",
+            "tls_trust_server": False,
+            "host_override": "gnmi.example.test",
+            "insecure": False,
+        },
+    )
+
+    session = _new_session(ctx, "router:6030")
+
+    assert isinstance(session, SessionSpy)
+    assert captured["target"] == "router:6030"
+    assert captured["metadata"] == {"username": "admin", "password": ""}
+    assert captured["grpc_options"] == {"server_host_override": "gnmi.example.test"}
+    assert captured["tls"] is not None
+
+
+def test_async_command_reports_cancelled_task(capsys):
+    @async_command
+    async def cancelled():
+        raise asyncio.CancelledError("requested")
+
+    assert cancelled() is None
+    assert capsys.readouterr().out.strip() == "Task was aborted/canceled: requested"
+
+
+def test_async_command_reports_keyboard_interrupt(capsys):
+    @async_command
+    async def interrupted():
+        raise KeyboardInterrupt
+
+    assert interrupted() is None
+    assert capsys.readouterr().out == "\nInterrupted.\n"
 
 
 def test_subscribe_help_documents_streaming_options():
@@ -280,6 +357,15 @@ def test_cli_get_get_type_flag(stub_server):
     assert result.exit_code == 0, result.output
 
 
+def test_cli_get_pretty_format(stub_server):
+    result = CliRunner().invoke(
+        cli,
+        ["--format", "pretty", "--insecure", "-t", stub_server.target, "get", "/a"],
+    )
+    assert result.exit_code == 0, result.output
+    assert "Notification(" in result.output
+
+
 def test_cli_get_no_prefix_target_flag(stub_server):
     result = CliRunner().invoke(
         cli,
@@ -425,6 +511,88 @@ def test_cli_subscribe_detail_flag(stub_server):
         ],
     )
     assert result.exit_code == 0, result.output
+
+
+def test_cli_subscribe_pretty_streaming_format(stub_server):
+    result = CliRunner().invoke(
+        cli,
+        [
+            "--format",
+            "pretty",
+            "--insecure",
+            "-t",
+            stub_server.target,
+            "subscribe",
+            "--mode",
+            "stream",
+            "/a",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert "UPDATE /a" in result.output
+
+
+def test_cli_subscribe_handles_empty_responses_and_false_sync(monkeypatch):
+    import gnmi.cli as cli_module
+    from gnmi.models import Notification
+    from gnmi.models.subscribe import SubscribeResponse
+
+    class SessionStub:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return None
+
+        async def subscribe(self, **_kwargs):
+            yield SubscribeResponse(sync_response=False)
+            yield SubscribeResponse()
+            yield SubscribeResponse(update=Notification(timestamp=1))
+
+    monkeypatch.setattr(cli_module, "AsyncSession", lambda **_kwargs: SessionStub())
+    result = CliRunner().invoke(
+        cli,
+        ["--json", "--insecure", "-t", "router:6030", "subscribe", "/a"],
+    )
+
+    assert result.exit_code == 0, result.output
+
+
+@pytest.mark.parametrize(
+    ("status", "exit_code"),
+    [
+        (grpc.StatusCode.DEADLINE_EXCEEDED, 0),
+        (grpc.StatusCode.UNAVAILABLE, 1),
+    ],
+)
+def test_cli_subscribe_handles_rpc_errors(monkeypatch, status, exit_code):
+    import gnmi.cli as cli_module
+
+    class RpcError(grpc.RpcError):
+        def code(self):
+            return status
+
+    class SessionStub:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return None
+
+        async def subscribe(self, **_kwargs):
+            if False:
+                yield None
+            raise RpcError()
+
+    monkeypatch.setattr(cli_module, "AsyncSession", lambda **_kwargs: SessionStub())
+    result = CliRunner().invoke(
+        cli,
+        ["--json", "--insecure", "-t", "router:6030", "subscribe", "/a"],
+    )
+
+    assert result.exit_code == exit_code
+    if status == grpc.StatusCode.UNAVAILABLE:
+        assert isinstance(result.exception, RpcError)
 
 
 def test_cli_debug_grpc_flag(stub_server):

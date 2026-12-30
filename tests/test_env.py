@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import cast
 
 from gnmi._env import _coerce_bool, _coerce_list, _coerce_type, _load
 
@@ -37,6 +38,10 @@ def test_coerce_list_strips_whitespace():
     assert _coerce_list(" a , b ") == ["a", "b"]
 
 
+def test_coerce_list_accepts_other_iterables():
+    assert _coerce_list(("a", "b")) == ["a", "b"]
+
+
 def test_coerce_type_bool():
     assert _coerce_type("true", bool) is True
     assert _coerce_type("false", bool) is False
@@ -55,7 +60,7 @@ def test_coerce_type_none_val():
 
 
 def test_coerce_type_none_typ():
-    assert _coerce_type("hello", None) == "hello"
+    assert _coerce_type("hello", cast(type, None)) == "hello"
 
 
 def test_load_returns_env_with_defaults():

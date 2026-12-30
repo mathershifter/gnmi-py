@@ -94,6 +94,22 @@ def test_subscribe_response_error_decode():
     assert decoded.error.code == 3
 
 
+def test_subscribe_response_encodes_update_variant():
+    from gnmi.models.notification import Notification
+
+    response = SubscribeResponse(update=Notification(timestamp=1234))
+
+    encoded = response.encode()
+
+    assert encoded.WhichOneof("response") == "update"
+    assert encoded.update.timestamp == 1234
+
+
+def test_subscribe_response_encode_requires_exactly_one_variant():
+    with pytest.raises(ValueError, match="exactly one"):
+        SubscribeResponse().encode()
+
+
 def test_subscribe_response_round_trips_false_sync_and_extensions():
     extension = ext_pb.Extension(
         registered_ext=ext_pb.RegisteredExtension(
@@ -160,3 +176,14 @@ def test_subscription_list_decode_round_trip():
     assert decoded.allow_aggregation is True
     assert decoded.updates_only is True
     assert len(list(decoded.subscriptions)) == 2
+
+
+def test_subscription_list_models_round_trip_and_class_descriptor_default():
+    from gnmi.models import ModelData
+
+    model = ModelData(name="openconfig-system", organization="OpenConfig", version="1")
+    encoded = SubscriptionList(use_models=[model]).encode()
+
+    assert encoded.use_models == [model.encode()]
+    assert SubscriptionList.decode(encoded).use_models == [model]
+    assert SubscriptionList.subscriptions == []

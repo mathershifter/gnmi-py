@@ -122,6 +122,25 @@ def test_gnmi_path():
         assert path == pstr
 
 
+def test_set_response_protobuf_serialization_round_trip():
+    message = pb.SetResponse(
+        prefix=pb.Path(elem=[pb.PathElem(name="system")]),
+        response=[
+            pb.UpdateResult(
+                timestamp=123,
+                path=pb.Path(elem=[pb.PathElem(name="hostname")]),
+                message=pb.Error(code=7, message="rejected"),
+                op=pb.UpdateResult.Operation.UPDATE,
+            )
+        ],
+        timestamp=456,
+    )
+
+    decoded = pb.SetResponse.FromString(message.SerializeToString())
+
+    assert decoded == message
+
+
 # def test_gnmi_update_fromkeyval():
 #     upd = Update_.from_keyval(("/path/to/val", "hello"))
 #

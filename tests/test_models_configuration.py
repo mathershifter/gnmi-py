@@ -1,4 +1,7 @@
 from gnmi.models.configuration import Configuration
+from gnmi.models.subscribe import Poll, SubscribeRequest
+from gnmi.models.subscription import Subscription
+from gnmi.models.subscription_list import SubscriptionList
 from gnmi.models.target import Target
 from gnmi.protos import target_pb2 as pb
 
@@ -33,3 +36,25 @@ def test_configuration_meta_round_trip():
     c = Configuration(meta={"k1": "v1", "k2": "v2"})
     decoded = Configuration.decode(c.encode())
     assert decoded.meta == {"k1": "v1", "k2": "v2"}
+
+
+def test_configuration_round_trips_subscribe_request():
+    request = SubscribeRequest(
+        subscribe=SubscriptionList(subscriptions=[Subscription(path="/system/state")])
+    )
+    config = Configuration(request={"telemetry": request})
+
+    decoded = Configuration.decode(config.encode())
+
+    assert decoded.request["telemetry"].subscribe is not None
+    assert str(decoded.request["telemetry"].subscribe.subscriptions[0].path) == (
+        "/system/state"
+    )
+
+
+def test_configuration_round_trips_poll_request():
+    config = Configuration(request={"poll": SubscribeRequest(poll=Poll())})
+
+    decoded = Configuration.decode(config.encode())
+
+    assert decoded.request["poll"].poll is not None

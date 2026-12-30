@@ -1,4 +1,5 @@
 import enum
+from typing import cast
 
 from gnmi.protos import gnmi_pb2 as pb
 from gnmi.util import constantize
@@ -16,8 +17,7 @@ class Encoding(enum.Enum):
         return cls[constantize(v)]
 
     def encode(self) -> pb.Encoding:
-        # return pb.Encoding.Value(self.name)
-        return getattr(pb, constantize(self.name))
+        return cast(pb.Encoding, getattr(pb, constantize(self.name)))
 
     @classmethod
     def decode(cls, v: pb.Encoding) -> "Encoding":

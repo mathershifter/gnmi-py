@@ -32,6 +32,24 @@ def test_decimal():
         assert d.precision == want.precision
         assert d.digits == want.digits
         assert d.encode() == want
+        assert d.sign == have.as_tuple().sign
+        assert d.decimal() == have
+        assert str(d) == str(have)
+        assert float(d) == float(have)
+        assert d.exponent == have.as_tuple().exponent
+
+
+@pytest.mark.parametrize("value", [Decimal("NaN"), Decimal("Infinity")])
+def test_decimal64_rejects_non_finite_values(value):
+    with pytest.warns(DeprecationWarning):
+        decimal64 = Decimal64(value)
+
+    with pytest.raises(ValueError, match="not handling 'inf' or 'nan' exponents"):
+        _ = decimal64.digits
+    with pytest.raises(ValueError, match="not handling 'inf' or 'nan' exponents"):
+        _ = decimal64.precision
+    with pytest.raises(ValueError, match="not handling 'inf' or 'nan' exponents"):
+        _ = decimal64.exponent
 
 
 def test_decimal64_round_trips_negative_value_and_scale():
@@ -100,8 +118,17 @@ def test_value_type_from_val_unknown():
     assert ValueType.from_val(object()) == ValueType.ANY_VAL
 
 
+def test_value_type_conversion_helpers():
+    from gnmi.models.value import value_type_factory
+
+    assert ValueType.JSON_IETF_VAL.to_type() is bytes
+    assert ValueType.from_str("json-ietf-val") is ValueType.JSON_IETF_VAL
+    assert value_type_factory("string-val") is ValueType.STRING_VAL
+
+
 def test_value_to_json_string():
     assert Value("hello", ValueType.STRING_VAL).to_json() == "hello"
+    assert str(Value("hello", ValueType.STRING_VAL)) == "hello"
 
 
 def test_value_to_json_int():
@@ -132,6 +159,11 @@ def test_value_to_json_list():
     assert v.to_json() == ["a", "b"]
 
 
+def test_value_to_json_leaflist_of_native_values():
+    value = Value([1, {"key": "value"}], ValueType.LEAFLIST_VAL)
+    assert value.to_json() == [1, {"key": "value"}]
+
+
 def test_value_to_json_decimal():
     assert Value(Decimal("3.14"), ValueType.DECIMAL_VAL).to_json() == 3.14
 
@@ -139,6 +171,13 @@ def test_value_to_json_decimal():
 def test_value_to_json_unsupported_type_raises():
     with pytest.raises(TypeError, match="Unsupported type"):
         Value(object(), ValueType.ANY_VAL).to_json()
+
+
+def test_value_json_encoder_leaves_native_objects_for_json_encoder():
+    from gnmi.models.value import ValueJsonEncoder
+
+    obj = object()
+    assert ValueJsonEncoder().default(obj) is obj
 
 
 def test_value_factory_plain_value():
@@ -178,6 +217,51 @@ def test_value_type_factory_rejects_invalid_type():
         value_type_factory(cast(TypingAny, None))
 
 
+def test_value_decode_rejects_empty_typed_value():
+    with pytest.raises(ValueError, match="Unhandled typed value"):
+        Value.decode(pb.TypedValue())
+
+
+def test_value_encode_rejects_non_decimal_decimal_value():
+    value = Value("1.25", ValueType.DECIMAL_VAL)
+    with pytest.raises(TypeError, match="DECIMAL_VAL requires a Decimal value"):
+        value.encode()
+
+
+def test_value_encode_infers_type_when_type_is_unset():
+    encoded = Value("inferred", cast(ValueType, None)).encode()
+
+    assert encoded == pb.TypedValue(string_val="inferred")
+
+
+@pytest.mark.parametrize(
+    ("encoded", "expected"),
+    [
+        (
+            pb.TypedValue(any_val=Any(value=b"opaque")),
+            Value(Any(value=b"opaque"), ValueType.ANY_VAL),
+        ),
+        (pb.TypedValue(ascii_val="ascii"), Value("ascii", ValueType.ASCII_VAL)),
+        (pb.TypedValue(bool_val=True), Value(True, ValueType.BOOL_VAL)),
+        (pb.TypedValue(bytes_val=b"raw"), Value(b"raw", ValueType.BYTES_VAL)),
+        (
+            pb.TypedValue(
+                leaflist_val=pb.ScalarArray(
+                    element=[pb.TypedValue(int_val=7), pb.TypedValue(string_val="x")]
+                )
+            ),
+            Value(
+                [Value(7, ValueType.INT_VAL), Value("x", ValueType.STRING_VAL)],
+                ValueType.LEAFLIST_VAL,
+            ),
+        ),
+        (pb.TypedValue(proto_bytes=b"proto"), Value(b"proto", ValueType.PROTO_BYTES)),
+    ],
+)
+def test_value_decode_additional_typed_value_variants(encoded, expected):
+    assert Value.decode(encoded) == expected
+
+
 def test_value_json_encoder():
     from gnmi.models.value import ValueJsonEncoder
 
@@ -197,7 +281,7 @@ def test_legacy_value_encode():
 def test_legacy_value_decode():
     from gnmi.models.value import LegacyValue
 
-    pv = pb.Value(value=b"hello", type=0)
+    pv = pb.Value(value=b"hello", type=pb.JSON)
     lv = LegacyValue.decode(pv)
     assert lv.value == b"hello"
 

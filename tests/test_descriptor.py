@@ -1,5 +1,6 @@
 import enum
 from dataclasses import dataclass
+from typing import Any, cast
 
 from gnmi.models.descriptor import Enum  # EnumDescriptor, ListDescriptor
 
@@ -35,7 +36,7 @@ def test_enum_descriptor_invalid_type_raises():
     import pytest
 
     with pytest.raises(TypeError):
-        TestEnumDescriptor(value=3.14)
+        TestEnumDescriptor(value=cast(Any, 3.14))
 
 
 def test_duration_descriptor_with_timedelta():

@@ -1,3 +1,5 @@
+import pytest
+
 from gnmi.models.path import Path, PathElem, parse_elem, split_path
 from gnmi.protos import gnmi_pb2 as pb
 
@@ -157,6 +159,27 @@ def test_path_string_round_trip_preserves_backslash_in_key_value():
     original = Path.from_str(r"/foo[name=a\]b]")
     assert original.elem[0].key == {"name": "a]b"}
     assert Path.from_str(str(original)) == original
+
+
+def test_path_factory_rejects_unsupported_input():
+    from gnmi.models.path import path_factory
+
+    with pytest.raises(TypeError, match="Invalid path type"):
+        path_factory(42)  # type: ignore[arg-type]
+
+
+def test_split_path_rejects_multiple_origins():
+    with pytest.raises(ValueError, match="too many ':' separators"):
+        split_path("first:/a:second:/b")
+
+
+def test_path_descriptor_converts_nonempty_default():
+    from gnmi.models.path import PathDescriptor
+
+    class HasDefaultPath:
+        path = PathDescriptor(default="/system/state")
+
+    assert HasDefaultPath.path == Path.from_str("/system/state")
 
 
 # ---------------------------------------------------------------------------

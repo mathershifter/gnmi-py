@@ -6,6 +6,25 @@ from gnmi.models.model_data import ModelData
 from gnmi.protos import gnmi_pb2 as pb
 from gnmi.util import get_gnmi_constant
 
+
+def test_capability_request_round_trips_extensions():
+    from gnmi.models.capabilities import CapabilityRequest
+    from gnmi.protos import gnmi_ext_pb2 as ext_pb
+
+    request = CapabilityRequest(
+        extension=[
+            ext_pb.Extension(
+                registered_ext=ext_pb.RegisteredExtension(
+                    id=ext_pb.EID_EXPERIMENTAL,
+                    msg=b"capability-extension",
+                )
+            )
+        ]
+    )
+
+    assert CapabilityRequest.decode(request.encode()) == request
+
+
 supported_models = b"""[
   {
     "name": "openconfig-mpls-types",

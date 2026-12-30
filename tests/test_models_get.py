@@ -122,6 +122,10 @@ def test_get_request_data_type_round_trip():
         assert decoded.type == dt
 
 
+def test_get_request_accepts_integer_data_type():
+    assert GetRequest(type=1).type is DataType.CONFIG
+
+
 def test_get_request_round_trips_encoding_models_and_extensions():
     model = ModelData(
         name="openconfig-system", organization="OpenConfig", version="1.0.0"

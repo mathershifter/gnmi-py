@@ -2,7 +2,7 @@ from typing import Any, cast
 
 import pytest
 
-from gnmi.models.update_result import UpdateResult
+from gnmi.models.update_result import Operation, UpdateResult
 from gnmi.protos import gnmi_pb2 as pb
 
 
@@ -34,6 +34,22 @@ def test_update_result():
 def test_update_result_factory_rejects_invalid_type():
     with pytest.raises(TypeError, match="Invalid operation type"):
         UpdateResult.op_factory(cast(Any, None))
+
+
+@pytest.mark.parametrize(
+    ("operation", "expected"),
+    [
+        ("replace", Operation.REPLACE),
+        (1, Operation.DELETE),
+        (Operation.UNION_REPLACE, Operation.UNION_REPLACE),
+    ],
+)
+def test_update_result_factory_accepts_supported_operation_inputs(operation, expected):
+    assert UpdateResult.op_factory(operation) is expected
+
+
+def test_update_result_descriptor_accepts_integer_operation():
+    assert UpdateResult(op=1).op is Operation.DELETE
 
 
 def test_update_result_round_trips_timestamp_and_error():

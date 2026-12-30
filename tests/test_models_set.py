@@ -65,6 +65,32 @@ def test_model_set_response_decode_empty():
     assert decoded.encode() == pb.SetResponse()
 
 
+def test_set_response_factories_accept_models_and_protobufs():
+    model_response = UpdateResult(path="/system", op=Operation.UPDATE)
+    proto_response = pb.UpdateResult(
+        path=pb.Path(elem=[pb.PathElem(name="interfaces")]),
+        op=pb.UpdateResult.Operation.DELETE,
+    )
+
+    responses = SetResponse.responses_factory([model_response, proto_response])
+
+    assert responses[0] is model_response
+    assert responses[1] == UpdateResult.decode(proto_response)
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    [
+        "/system",
+        pb.Path(elem=[pb.PathElem(name="system")]),
+    ],
+)
+def test_set_response_prefix_factory_accepts_path_inputs(prefix):
+    path = SetResponse.prefix_factory(prefix)
+
+    assert str(path) == "/system"
+
+
 def test_model_set_response_preserves_present_zero_code_message():
     response = pb.SetResponse(message=pb.Error(message="informational"))
 

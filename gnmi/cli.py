@@ -267,8 +267,8 @@ async def capabilities(ctx: click.Context) -> None:
     for target in ctx.obj["target"]:
         tasks.append(_run(target))
 
-    for cap in asyncio.as_completed(tasks):
-        cap = await cap
+    for completed_task in asyncio.as_completed(tasks):
+        cap = await completed_task
         if fmt == Formatter.PRETTY:
             PrettyCapabilities().send(cap)
         else:

@@ -3,7 +3,8 @@ import json
 import pytest
 
 from gnmi.formatters.json import JsonCapabilities, JsonNotification
-from gnmi.formatters.pretty import PrettyCapabilities, PrettyNotification
+from gnmi.formatters.output import Sinker
+from gnmi.formatters.pretty import PrettyCapabilities, PrettyNotification, PrettyOutput
 from gnmi.formatters.streams import JsonLinesNotification, StreamingNotification
 from gnmi.models.capabilities import CapabilityResponse
 from gnmi.models.encoding import Encoding
@@ -32,6 +33,10 @@ def _cap():
             ModelData(name="openconfig-system", organization="OC", version="1.0")
         ],
     )
+
+
+def test_output_sinker_protocol_exposes_send():
+    assert callable(Sinker.send)
 
 
 # ---------------------------------------------------------------------------
@@ -137,6 +142,11 @@ def test_pretty_capabilities_send(capsys):
     assert "openconfig-system" in out
 
 
+def test_pretty_output_send(capsys):
+    PrettyOutput().send({"state": "up"})
+    assert "state" in capsys.readouterr().out
+
+
 # ---------------------------------------------------------------------------
 # StreamingNotification / JsonLinesNotification
 # ---------------------------------------------------------------------------
@@ -167,3 +177,13 @@ def test_json_lines_notification_send(capsys):
     assert len(lines) == 2
     parsed = json.loads(lines[0])
     assert parsed["path"] == "/a"
+
+
+def test_json_lines_notification_sends_deletes(capsys):
+    notification = _notif(deletes=[Path.from_str("/system/state")])
+
+    JsonLinesNotification().send(notification)
+
+    output = json.loads(capsys.readouterr().out.strip())
+    assert output["path"] == "/system/state"
+    assert output["deleted"] is True

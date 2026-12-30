@@ -57,6 +57,8 @@ def main():
             for resp in sess.subscribe(args.paths, mode="once"):
                 if resp.sync_response:
                     break
+                if resp.update is None:
+                    continue
                 prefix = resp.update.prefix
                 for u in resp.update.updates:
                     print(f"SUB {prefix + u.path} = {u.value}")
