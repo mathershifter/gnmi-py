@@ -1,6 +1,5 @@
 from collections.abc import AsyncIterable, Sequence
 
-from grpc import ssl_channel_credentials
 from grpc.aio import Channel, insecure_channel, secure_channel
 
 from gnmi.models.capabilities import CapabilityRequest, CapabilityResponse
@@ -16,7 +15,7 @@ from gnmi.models.target import TargetLike, target_factory
 from gnmi.models.update import UpdateList
 from gnmi.protos import gnmi_ext_pb2 as ext_pb
 from gnmi.protos import gnmi_pb2_grpc
-from gnmi.tls import TLSConfig, get_server_certificate
+from gnmi.tls import TLSConfig
 from gnmi.util import prepare_metadata
 
 BasicAuth = tuple[str, str]
@@ -54,23 +53,10 @@ class AsyncSession:
         if not self._tls:
             raise ValueError("no certificates specified, use 'insecure' to bypass")
 
-        trusted_cert = self._tls.ca_cert or None
-        chain = self._tls.client_cert or None
-        private_key = self._tls.client_key or None
-
-        if self._tls.get_server_cert:
-            trusted_cert = get_server_certificate(
-                self._target, self._tls.context, pem=True
-            )
-
-        creds = ssl_channel_credentials(
-            root_certificates=trusted_cert,
-            private_key=private_key,
-            certificate_chain=chain,
-        )
-
         return secure_channel(
-            str(self._target), creds, options=list(self._grpc_options)
+            str(self._target),
+            self._tls.channel_credentials(self._target),
+            options=list(self._grpc_options),
         )
 
     async def capabilities(self) -> CapabilityResponse:

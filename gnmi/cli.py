@@ -97,7 +97,6 @@ def _build_tls_config(
         client_cert=client_cert,
         client_key=client_key,
         get_server_cert=trust_server,
-        no_verify=trust_server,
     )
 
 
@@ -211,7 +210,7 @@ class Formatter(enum.Enum):
     "--tls-trust-server",
     is_flag=True,
     default=env.GNMIP_TLS_TRUST_SERVER,
-    help="fetch and trust the server certificate without prompting (lab use)",
+    help="fetch a CA-validated server certificate and trust it for the gRPC channel (lab use)",
 )
 @click.option(
     "--insecure", is_flag=True, default=env.GNMIP_INSECURE, help="disable TLS"

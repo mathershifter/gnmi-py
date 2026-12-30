@@ -245,6 +245,7 @@ def test_session_tls_branch_builds_secure_channel():
     from unittest import mock
 
     from gnmi import session as session_mod
+    from gnmi import tls as tls_mod
     from gnmi.session import Session, TLSConfig
 
     tls = TLSConfig(ca_cert=b"ca", client_cert=b"crt", client_key=b"key")
@@ -263,9 +264,7 @@ def test_session_tls_branch_builds_secure_channel():
         return mock.MagicMock()
 
     with (
-        mock.patch.object(
-            session_mod, "ssl_channel_credentials", side_effect=fake_creds
-        ),
+        mock.patch.object(tls_mod, "ssl_channel_credentials", side_effect=fake_creds),
         mock.patch.object(
             session_mod, "secure_channel", side_effect=fake_secure_channel
         ),
@@ -311,25 +310,15 @@ def test_tls_config_context_with_ca_cert():
     mock_ctx.assert_called_once_with(cadata=b"ca-data")
 
 
-def test_tls_config_context_no_verify():
-    from gnmi.tls import TLSConfig
-
-    tls = TLSConfig(ca_cert=None, client_cert=None, client_key=None, no_verify=True)
-    ctx = tls.context
-    assert ctx.check_hostname is False
-
-
 def test_tls_config_context_default():
     import ssl
-    from unittest import mock
 
     from gnmi.tls import TLSConfig
 
     tls = TLSConfig(ca_cert=None, client_cert=None, client_key=None)
-    with mock.patch.object(ssl, "create_default_context") as mock_ctx:
-        context = tls.context
-        assert context is not None
-    mock_ctx.assert_called_once_with()
+    context = tls.context
+    assert context.check_hostname is True
+    assert context.verify_mode == ssl.CERT_REQUIRED
 
 
 # ---------------------------------------------------------------------------

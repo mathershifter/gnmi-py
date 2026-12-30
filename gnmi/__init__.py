@@ -7,7 +7,7 @@ from gnmi._env import env
 from gnmi.api import capabilities, delete, get, replace, subscribe, update
 from gnmi.async_session import AsyncSession
 from gnmi.session import BasicAuth, Session
-from gnmi.tls import TLSConfig, get_server_certificate
+from gnmi.tls import TLSConfig
 
 __all__ = [
     "AsyncSession",
@@ -18,7 +18,6 @@ __all__ = [
     "delete",
     "env",
     "get",
-    "get_server_certificate",
     "replace",
     "subscribe",
     "update",

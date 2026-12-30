@@ -17,6 +17,7 @@ import grpc
 import pytest
 
 from gnmi import async_session as async_mod
+from gnmi import tls as tls_mod
 from gnmi.async_session import AsyncSession
 from gnmi.async_session import TLSConfig as AsyncTLSConfig
 from gnmi.models.encoding import Encoding
@@ -210,9 +211,9 @@ def test_async_session_get_server_cert_fetches_pem(stub_server):
             return_value=mock.sentinel.ctx,
         ),
         mock.patch.object(
-            async_mod, "get_server_certificate", return_value=fetched_pem
+            tls_mod, "_get_server_certificate", return_value=fetched_pem
         ) as fake_fetch,
-        mock.patch.object(async_mod, "ssl_channel_credentials", side_effect=fake_creds),
+        mock.patch.object(tls_mod, "ssl_channel_credentials", side_effect=fake_creds),
         mock.patch.object(async_mod, "secure_channel", return_value=mock.MagicMock()),
     ):
         AsyncSession("r1.lab:6030", tls=tls)
@@ -239,7 +240,7 @@ def test_async_session_tls_branch_builds_secure_channel():
         return mock.MagicMock()
 
     with (
-        mock.patch.object(async_mod, "ssl_channel_credentials", side_effect=fake_creds),
+        mock.patch.object(tls_mod, "ssl_channel_credentials", side_effect=fake_creds),
         mock.patch.object(async_mod, "secure_channel", side_effect=fake_secure_channel),
     ):
         AsyncSession("r1.lab:6030", tls=tls)

@@ -47,7 +47,6 @@ def test_tls_trust_server_config_enables_fetch_and_trust():
 
     assert tls is not None
     assert tls.get_server_cert is True
-    assert tls.no_verify is True
 
 
 def test_subscribe_help_documents_streaming_options():

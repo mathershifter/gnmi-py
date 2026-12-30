@@ -38,7 +38,7 @@ Global flags (before the subcommand):
 | `--insecure` | skip TLS (plaintext gRPC) |
 | `--tls-ca PATH` | CA cert to validate the target |
 | `--tls-cert PATH` / `--tls-key PATH` | client cert / key (mTLS) |
-| `--tls-trust-server` | fetch and trust the current server certificate without prompting; it is not pinned between connections (lab use) |
+| `--tls-trust-server` | fetch a server certificate after validating it with `--tls-ca` or the system CA store, then trust it for the gRPC channel; it is not pinned between connections (lab use) |
 | `--host-override HOST` | override the gRPC SNI / authority |
 | `-u USER` / `-p PASS` | username / password metadata |
 | `-j` / `--json` | shorthand for `--format json` |
@@ -223,8 +223,6 @@ These are async generators (use `async for`, not `asyncio.run()`).
 
 - **`gnmi.env`** — `Env` dataclass populated from `GNMIP_*` environment
   variables (target, auth, TLS, format defaults).
-- **`gnmi.get_server_certificate(target, context, pem)`** — fetch a
-  target's TLS certificate via a raw socket handshake.
 
 ## Exceptions
 
