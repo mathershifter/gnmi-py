@@ -168,10 +168,8 @@ class Value[T](BaseModel[pb.TypedValue]):
         if isinstance(v, bytes):
             return v.decode()
         elif isinstance(v, list):
-            return [i.to_json() for i in v]
-        elif isinstance(v, dict):
-            return {k: x.to_json() for k, x in v.items()}
-        elif isinstance(v, (str, int, float, bool)) or v is None:
+            return [i.to_json() if isinstance(i, Value) else i for i in v]
+        elif isinstance(v, (dict, str, int, float, bool)) or v is None:
             return v
         elif isinstance(v, Decimal):
             return float(v)

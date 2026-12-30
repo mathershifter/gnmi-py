@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from gnmi.formatters.json import JsonCapabilities, JsonNotification
 from gnmi.formatters.pretty import PrettyCapabilities, PrettyNotification
 from gnmi.formatters.streams import JsonLinesNotification, StreamingNotification
@@ -10,6 +12,7 @@ from gnmi.models.notification import Notification
 from gnmi.models.path import Path, PathElem
 from gnmi.models.update import Update
 from gnmi.models.value import ValueType
+from gnmi.protos import gnmi_pb2 as pb
 
 
 def _notif(updates=None, deletes=None, prefix=None):
@@ -65,6 +68,42 @@ def test_json_notification_send_with_prefix_target(capsys):
     JsonNotification().send(n)
     out = json.loads(capsys.readouterr().out.strip())
     assert out["target"] == "r1"
+
+
+@pytest.mark.parametrize("formatter", [JsonNotification, JsonLinesNotification])
+@pytest.mark.parametrize("json_field", ["json_val", "json_ietf_val"])
+@pytest.mark.parametrize(
+    ("payload", "expected"),
+    [
+        (
+            b'{"system":{"hostname":"r1","interfaces":[{"name":"Ethernet1","enabled":true}]}}',
+            {
+                "system": {
+                    "hostname": "r1",
+                    "interfaces": [{"name": "Ethernet1", "enabled": True}],
+                }
+            },
+        ),
+        (
+            b'["up",2,{"addresses":["192.0.2.1"]}]',
+            ["up", 2, {"addresses": ["192.0.2.1"]}],
+        ),
+    ],
+)
+def test_json_notification_serializes_decoded_nested_json(
+    capsys, formatter, json_field, payload, expected
+):
+    typed_value = pb.TypedValue(**{json_field: payload})
+    n = _notif(updates=[Update(path="/system", value=typed_value)])
+
+    formatter().send(n)
+
+    output = capsys.readouterr().out.strip().splitlines()
+    parsed = json.loads(output[0])
+    value = (
+        parsed["updates"][0]["val"] if formatter is JsonNotification else parsed["val"]
+    )
+    assert value == expected
 
 
 # ---------------------------------------------------------------------------
