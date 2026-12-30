@@ -1,3 +1,5 @@
+import pytest
+
 from gnmi.models.set import SetRequest, SetResponse
 from gnmi.models.update_result import Operation, UpdateResult
 from gnmi.protos import gnmi_pb2 as pb
@@ -58,4 +60,18 @@ def test_model_set_response_round_trip():
 def test_model_set_response_decode_empty():
     decoded = SetResponse.decode(pb.SetResponse())
     assert decoded.responses == []
+    assert decoded.prefix is None
     assert decoded.message is None
+    assert decoded.encode() == pb.SetResponse()
+
+
+def test_model_set_response_preserves_present_zero_code_message():
+    response = pb.SetResponse(message=pb.Error(message="informational"))
+
+    with pytest.warns(DeprecationWarning):
+        decoded = SetResponse.decode(response)
+
+    assert decoded.message is not None
+    assert decoded.message.code == 0
+    assert decoded.message.message == "informational"
+    assert decoded.encode() == response

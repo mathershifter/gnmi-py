@@ -2,7 +2,6 @@ import enum
 import json
 from dataclasses import dataclass
 from decimal import Decimal
-from functools import reduce
 from typing import Any, TypeVar
 
 from google.protobuf import any_pb2
@@ -16,6 +15,29 @@ from gnmi.util import constantize, get_gnmi_constant
 T = TypeVar("T")
 
 
+def _decimal64_digits(value: Decimal) -> int:
+    sign, digits, exponent = value.as_tuple()
+    if not isinstance(exponent, int):
+        raise ValueError("not handling 'inf' or 'nan' exponents")  # noqa: TRY004
+    coefficient = int("".join(str(digit) for digit in digits) or "0")
+    if exponent > 0:
+        coefficient *= 10**exponent
+    return -coefficient if sign else coefficient
+
+
+def _decimal64_precision(value: Decimal) -> int:
+    exponent = value.as_tuple().exponent
+    if not isinstance(exponent, int):
+        raise ValueError("not handling 'inf' or 'nan' exponents")  # noqa: TRY004
+    return max(0, -exponent)
+
+
+def _decimal64_value(value: pb.Decimal64) -> Decimal:
+    digits = tuple(int(digit) for digit in str(abs(value.digits)))
+    sign = int(value.digits < 0)
+    return Decimal((sign, digits, -value.precision))
+
+
 @deprecated("deprecated, use double_val")
 @dataclass
 class Decimal64(BaseModel[pb.Decimal64]):
@@ -27,12 +49,11 @@ class Decimal64(BaseModel[pb.Decimal64]):
 
     @property
     def digits(self) -> int:
-        dig = self.dec.as_tuple().digits
-        return reduce(lambda x, y: x * 10 + y, dig)
+        return _decimal64_digits(self.dec)
 
     @property
     def precision(self) -> int:
-        return self.exponent * -1
+        return _decimal64_precision(self.dec)
 
     @property
     def exponent(self) -> int:
@@ -50,15 +71,14 @@ class Decimal64(BaseModel[pb.Decimal64]):
         return str(self.dec)
 
     def encode(self) -> pb.Decimal64:
-
         return pb.Decimal64(digits=self.digits, precision=self.precision)
 
     @classmethod
     def decode(cls, v: pb.Decimal64) -> "Decimal64":
-        return cls(v.digits / 10**v.precision)
+        return cls(_decimal64_value(v))
 
     def decimal(self) -> Decimal:
-        return Decimal(str(float(self)))
+        return self.dec
 
 
 class ValueType(enum.Enum):
@@ -186,7 +206,12 @@ class Value[T](BaseModel[pb.TypedValue]):
                 sl.append(v.encode())
             params["leaflist_val"] = pb.ScalarArray(element=sl)
         elif val_type == ValueType.DECIMAL_VAL:
-            params["decimal_val"] = self.val.encode()  # type: ignore[]
+            if not isinstance(self.val, Decimal):
+                raise TypeError("DECIMAL_VAL requires a Decimal value")
+            params["decimal_val"] = pb.Decimal64(
+                digits=_decimal64_digits(self.val),
+                precision=_decimal64_precision(self.val),
+            )
         else:
             params[self.val_type.name.lower()] = self.val
 
@@ -203,8 +228,8 @@ class Value[T](BaseModel[pb.TypedValue]):
         elif v.HasField("bytes_val"):
             return Value(v.bytes_val, ValueType.BYTES_VAL)
         elif v.HasField("decimal_val"):
-            val = Decimal(v.decimal_val.digits / 10**v.decimal_val.precision)
-            return Value(val, ValueType.DECIMAL_VAL)
+            decimal_value = _decimal64_value(v.decimal_val)
+            return Value(decimal_value, ValueType.DECIMAL_VAL)
         elif v.HasField("double_val"):
             return Value(v.double_val, ValueType.DOUBLE_VAL)
         elif v.HasField("float_val"):
@@ -216,10 +241,10 @@ class Value[T](BaseModel[pb.TypedValue]):
         elif v.HasField("json_val"):
             return Value(json.loads(v.json_val), ValueType.JSON_VAL)
         elif v.HasField("leaflist_val"):
-            val = []
+            leaf_list = []
             for elem in v.leaflist_val.element:
-                val.append(cls.decode(elem))
-            return Value(val, ValueType.LEAFLIST_VAL)
+                leaf_list.append(cls.decode(elem))
+            return Value(leaf_list, ValueType.LEAFLIST_VAL)
         elif v.HasField("proto_bytes"):
             return Value(v.proto_bytes, ValueType.PROTO_BYTES)
         elif v.HasField("string_val"):

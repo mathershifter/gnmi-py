@@ -29,6 +29,7 @@ class CapabilityResponse(BaseModel[pb.CapabilityResponse]):
     supported_models: list[ModelData]
     supported_encodings: list[Encoding]
     gnmi_version: str
+    extensions: list[ext_pb2.Extension] = field(default_factory=list)
 
     def encode(self) -> pb.CapabilityResponse:
         return pb.CapabilityResponse(
@@ -37,6 +38,7 @@ class CapabilityResponse(BaseModel[pb.CapabilityResponse]):
                 get_gnmi_constant(e.name) for e in self.supported_encodings
             ],
             gNMI_version=self.gnmi_version,
+            extension=self.extensions,
         )
 
     @classmethod
@@ -46,4 +48,5 @@ class CapabilityResponse(BaseModel[pb.CapabilityResponse]):
             supported_models=[ModelData.decode(m) for m in v.supported_models],
             supported_encodings=[Encoding(e) for e in v.supported_encodings],
             gnmi_version=v.gNMI_version,
+            extensions=list(v.extension),
         )

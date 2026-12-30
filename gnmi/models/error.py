@@ -22,4 +22,8 @@ class Error(BaseModel[pb.Error]):
 
     @classmethod
     def decode(cls, v: pb.Error) -> "Error":
-        return cls(code=v.code, message=v.message, data=v.data)
+        return cls(
+            code=v.code,
+            message=v.message,
+            data=v.data if v.HasField("data") else None,
+        )

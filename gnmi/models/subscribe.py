@@ -64,39 +64,34 @@ class SubscribeRequest(BaseModel[pb.SubscribeRequest]):
 
 @dataclass
 class SubscribeResponse(BaseModel[pb.SubscribeResponse]):
-    update: Notification
-    sync_response: bool
+    update: Notification | None = None
+    sync_response: bool | None = None
     error: Error | None = None
     extension: list[ext_pb2.Extension] = field(default_factory=list)
 
     def encode(self) -> pb.SubscribeResponse:
-        update = None
-        sync_response = None
-        error = None
-
-        idx = oneof(self.update, self.sync_response, self.error)
-
-        if idx == 0:
-            update = self.update.encode()
-        elif idx == 1:
-            sync_response = self.sync_response
-        elif self.error and idx == 2:
-            error = self.error.encode()
-
-        return pb.SubscribeResponse(
-            update=update,
-            sync_response=sync_response or False,
-            error=error,
-            extension=self.extension,
+        selected = sum(
+            item is not None for item in (self.update, self.sync_response, self.error)
         )
+        if selected != 1:
+            raise ValueError("exactly one subscribe response variant must be set")
+
+        response = pb.SubscribeResponse(extension=self.extension)
+        if self.update is not None:
+            response.update.CopyFrom(self.update.encode())
+        elif self.sync_response is not None:
+            response.sync_response = self.sync_response
+        elif self.error is not None:
+            response.error.CopyFrom(self.error.encode())
+
+        return response
 
     @classmethod
     def decode(cls, v: pb.SubscribeResponse) -> "SubscribeResponse":
-        err = None
-        if v.error and v.error.code != 0:
-            err = Error.decode(v.error)
+        variant = v.WhichOneof("response")
         return cls(
-            update=Notification.decode(v.update),
-            sync_response=v.sync_response,
-            error=err,
+            update=Notification.decode(v.update) if variant == "update" else None,
+            sync_response=v.sync_response if variant == "sync_response" else None,
+            error=Error.decode(v.error) if variant == "error" else None,
+            extension=list(v.extension),
         )

@@ -2,14 +2,14 @@
 
 ## Mypy baseline
 
-- **Check and scope:** `uv run --locked --group dev --with mypy mypy .`; the check reports 47 errors across `gnmi/api.py`, `gnmi/cli.py`, `gnmi/decorator.py`, `gnmi/formatters/json.py`, `gnmi/models/{configuration,encoding,target,value}.py`, `docs/conf.py`, and `tests/{conftest,test_api,test_descriptor,test_env,test_models_value,test_target}.py`.
+- **Check and scope:** `uv run --locked --group dev --with mypy mypy .`; the check reports 45 errors across `gnmi/api.py`, `gnmi/cli.py`, `gnmi/decorator.py`, `gnmi/formatters/json.py`, `gnmi/models/{configuration,encoding,target,value}.py`, `docs/conf.py`, and `tests/{conftest,test_descriptor,test_env,test_models_value,test_target}.py`.
 - **Why it cannot pass yet:** The findings combine incomplete annotations in existing model and CLI code, untyped optional dependencies, and tests that deliberately exercise invalid runtime inputs. Fixing them safely needs a separate typing pass across those modules.
 - **Risk and compensating checks:** Static type errors may hide incompatible calls. Ruff lint and formatting, the full pytest suite, and independent code review remain enabled; mypy is not currently a CI gate.
 - **Owner and removal condition:** Project maintainer. Triage errors by module and enable `mypy .` in CI when it passes without blanket suppressions.
 
 ## Coverage below 90 percent
 
-- **Check and scope:** `uv run --locked --group test --all-extras pytest --cov=gnmi --cov-report=term-missing --cov-report=xml --cov-fail-under=84.01 tests/`; coverage measured 84.33% locally on Python 3.12 and 84.14% in GitHub Actions, with 260 passed and 3 skipped in both runs. The threshold preserves the original 84.01% baseline while allowing this observed environment variation.
+- **Check and scope:** `uv run --locked --group test --all-extras pytest --cov=gnmi --cov-report=term-missing --cov-report=xml --cov-fail-under=84.01 tests/`; the latest local run measured 84.71% on Python 3.12 (275 passed, 3 skipped). The last recorded GitHub Actions run measured 84.14% (260 passed, 3 skipped). The threshold preserves the original 84.01% baseline while allowing observed environment variation.
 - **Why it is below target:** The measured package includes generated protobuf and gRPC modules as well as application code. Several generated modules have no direct test coverage, and application branches remain uncovered in `gnmi/models/value.py`, `gnmi/models/set.py`, `gnmi/models/update_result.py`, and `gnmi/formatters/output.py`.
 - **Risk and compensating checks:** The current threshold preserves the measured baseline and prevents regressions. Generated code is not excluded from the report. The test suite covers the client RPC and serialization behavior through an in-process gNMI server.
 - **Owner and removal condition:** Project maintainer. Add tests for the named application branches and relevant generated serialization paths; raise the threshold as coverage increases and remove this exception at 90% total coverage.

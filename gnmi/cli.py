@@ -422,9 +422,19 @@ async def subscribe(
                     qos=qos,
                     aggregate=aggregate,
                 ):
-                    if resp.sync_response:
-                        if mode == "once":
+                    if resp.sync_response is not None:
+                        if resp.sync_response and mode == "once":
                             return
+                        continue
+
+                    if resp.error is not None:
+                        code = resp.error.code or 0
+                        message = resp.error.message or "unspecified server error"
+                        raise click.ClickException(
+                            f"gNMI subscription error ({code}): {message}"
+                        )
+
+                    if resp.update is None:
                         continue
 
                     if fmt == Formatter.PRETTY:

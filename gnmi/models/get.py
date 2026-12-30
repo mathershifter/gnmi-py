@@ -62,14 +62,20 @@ class GetRequest(BaseModel[pb.GetRequest]):
             prefix=pfx,
             path=[p.encode() for p in self.paths],
             type=self.type.name,
+            use_models=[m.encode() for m in self.models],
+            encoding=self.encoding.encode(),
+            extension=self.extensions,
         )
 
     @classmethod
     def decode(cls, v: pb.GetRequest) -> "GetRequest":
         return cls(
-            prefix=v.prefix,
+            prefix=Path.decode(v.prefix) if v.HasField("prefix") else None,
             paths=v.path,
             type=DataType(int(v.type)),
+            models=[ModelData.decode(m) for m in v.use_models],
+            encoding=v.encoding,
+            extensions=list(v.extension),
         )
 
 
@@ -80,10 +86,16 @@ class GetResponse(BaseModel[pb.GetResponse]):
     extension: list[ext_pb2.Extension] = field(default_factory=list)
 
     def encode(self) -> pb.GetResponse:
-        return pb.GetResponse(notification=[n.encode() for n in self.notifications])
+        return pb.GetResponse(
+            notification=[n.encode() for n in self.notifications],
+            error=self.error.encode() if self.error is not None else None,
+            extension=self.extension,
+        )
 
     @classmethod
     def decode(cls, v: pb.GetResponse) -> "GetResponse":
         return cls(
             notifications=[Notification.decode(n) for n in v.notification],
+            error=Error.decode(v.error) if v.HasField("error") else None,
+            extension=list(v.extension),
         )

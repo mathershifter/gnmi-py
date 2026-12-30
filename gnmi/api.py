@@ -289,9 +289,10 @@ def subscribe(
             aggregate=aggregate,
             timeout=timeout,
         ):
-            if resp.sync_response:
+            if resp.sync_response is not None:
                 continue
-            yield resp.update
+            if resp.update is not None:
+                yield resp.update
 
 
 async def asubscribe(
@@ -353,9 +354,10 @@ async def asubscribe(
             aggregate=aggregate,
             timeout=timeout,
         ):
-            if resp.sync_response:
+            if resp.sync_response is not None:
                 continue
-            yield resp.update
+            if resp.update is not None:
+                yield resp.update
 
 
 def delete(

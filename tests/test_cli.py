@@ -2,10 +2,12 @@
 
 import json
 
+import pytest
 from click.testing import CliRunner
 
 from gnmi._env import env
 from gnmi.cli import _build_tls_config, cli, format_version, load_rc
+from gnmi.protos import gnmi_pb2 as pb
 
 # ---------------------------------------------------------------------------
 # format_version (used by --version)
@@ -112,6 +114,22 @@ def test_cli_subscribe_against_stub(stub_server):
     print(f"Result output: {result.output}")
     payload = json.loads(result.output.strip().splitlines()[0])
     assert payload["updates"][0]["path"] == "/a"
+
+
+def test_cli_subscribe_reports_inband_error(stub_server):
+    def error_response(request_iterator, context):
+        next(request_iterator)
+        yield pb.SubscribeResponse(error=pb.Error(code=7, message="device rejected"))
+
+    stub_server.servicer.subscribe_handler = error_response
+    with pytest.warns(DeprecationWarning):
+        result = CliRunner().invoke(
+            cli,
+            ["--json", "--insecure", "-t", stub_server.target, "subscribe", "/a"],
+        )
+
+    assert result.exit_code == 1
+    assert "gNMI subscription error (7): device rejected" in result.output
 
 
 def test_cli_username_metadata_propagates(stub_server):

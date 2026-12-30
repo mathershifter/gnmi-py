@@ -34,6 +34,35 @@ def test_decimal():
         assert d.encode() == want
 
 
+def test_decimal64_round_trips_negative_value_and_scale():
+    encoded = pb.Decimal64(digits=-12300, precision=4)
+
+    with pytest.warns(DeprecationWarning):
+        decoded = Decimal64.decode(encoded)
+
+    assert decoded.dec == Decimal("-1.2300")
+    assert decoded.decimal() == Decimal("-1.2300")
+    assert decoded.encode() == encoded
+
+
+def test_decimal_typed_value_round_trips_without_float_loss():
+    original = Decimal("-123456789012345.1200")
+    encoded = Value(original, ValueType.DECIMAL_VAL).encode()
+
+    assert encoded.decimal_val.digits == -1234567890123451200
+    decoded = Value.decode(encoded)
+    assert decoded.value == original
+    assert decoded.encode() == encoded
+
+
+def test_decimal_typed_value_normalizes_positive_exponent():
+    encoded = Value(Decimal("1E+3"), ValueType.DECIMAL_VAL).encode()
+
+    assert encoded.decimal_val.digits == 1000
+    assert encoded.decimal_val.precision == 0
+    assert Value.decode(encoded).value == Decimal("1E+3")
+
+
 def test_value_type_from_val_bool():
     assert ValueType.from_val(True) == ValueType.BOOL_VAL
     assert ValueType.from_val(False) == ValueType.BOOL_VAL

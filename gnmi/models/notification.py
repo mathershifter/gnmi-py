@@ -41,6 +41,7 @@ class Notification(BaseModel[pb.Notification]):
             prefix=prefix,
             updates=[Update.decode(u) for u in v.update],
             deletes=[Path.decode(d) for d in v.delete],
+            atomic=v.atomic,
         )
 
     def encode(self) -> pb.Notification:
@@ -55,6 +56,7 @@ class Notification(BaseModel[pb.Notification]):
             timestamp=self.timestamp,
             update=upds,
             delete=dlts,
+            atomic=self.atomic,
         )
 
         # don't set prefix at all if it is None
