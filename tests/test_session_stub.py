@@ -12,6 +12,9 @@ import pytest
 
 from gnmi import api
 from gnmi.models import Update
+from gnmi.models.encoding import Encoding
+from gnmi.models.model_data import ModelData
+from gnmi.protos import gnmi_ext_pb2 as ext_pb
 from gnmi.protos import gnmi_pb2 as pb
 from gnmi.session import Session
 from tests.conftest import STUB_GNMI_VERSION, STUB_HOSTNAME
@@ -65,6 +68,30 @@ def test_session_get_forwards_prefix_paths_and_data_type(session, stub_server):
         ["state", "hostname"],
     ]
     assert req.type == pb.GetRequest.STATE
+
+
+def test_session_get_forwards_encoding_models_and_extensions(session, stub_server):
+    model = ModelData(
+        name="openconfig-system", organization="OpenConfig", version="1.0.0"
+    )
+    extension = ext_pb.Extension(
+        registered_ext=ext_pb.RegisteredExtension(
+            id=ext_pb.EID_EXPERIMENTAL,
+            msg=b"session-extension",
+        )
+    )
+
+    session.get(
+        ["/system/state/hostname"],
+        encoding=Encoding.JSON_IETF,
+        models=[model],
+        extensions=[extension],
+    )
+
+    request = stub_server.servicer.last_get_request
+    assert request.encoding == pb.JSON_IETF
+    assert list(request.use_models) == [model.encode()]
+    assert list(request.extension) == [extension]
 
 
 def test_session_get_propagates_rpc_error(session, stub_server):

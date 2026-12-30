@@ -60,11 +60,20 @@ class UpdateResult(BaseModel[pb.UpdateResult]):
             raise TypeError("Invalid operation type")
 
     def encode(self) -> pb.UpdateResult:
-        return pb.UpdateResult(
-            path=self.path.encode() if self.path else None,
+        result = pb.UpdateResult(
+            path=self.path.encode() if self.path is not None else None,
             op=self.op.name,
+            timestamp=self.timestamp if self.timestamp is not None else 0,
         )
+        if self.error is not None:
+            result.message.CopyFrom(self.error.encode())
+        return result
 
     @classmethod
     def decode(cls, v: pb.UpdateResult) -> "UpdateResult":
-        return cls(path=Path.decode(v.path), op=Operation(int(v.op)))
+        return cls(
+            path=Path.decode(v.path) if v.HasField("path") else None,
+            op=Operation(int(v.op)),
+            timestamp=v.timestamp,
+            error=Error.decode(v.message) if v.HasField("message") else None,
+        )

@@ -3,6 +3,7 @@ import pytest
 from gnmi.models.subscribe import Poll, SubscribeRequest, SubscribeResponse
 from gnmi.models.subscription import Subscription
 from gnmi.models.subscription_list import SubscriptionList, SubscriptionListMode
+from gnmi.protos import gnmi_ext_pb2 as ext_pb
 from gnmi.protos import gnmi_pb2 as pb
 
 
@@ -69,8 +70,9 @@ def test_subscribe_response_update_decode():
         )
     )
     decoded = SubscribeResponse.decode(pb_resp)
-    assert decoded.sync_response is False
+    assert decoded.sync_response is None
     assert decoded.error is None
+    assert decoded.update is not None
     assert decoded.update.timestamp == 1234
     assert len(decoded.update.updates) == 1
 
@@ -78,6 +80,7 @@ def test_subscribe_response_update_decode():
 def test_subscribe_response_sync_response_decode():
     decoded = SubscribeResponse.decode(pb.SubscribeResponse(sync_response=True))
     assert decoded.sync_response is True
+    assert decoded.update is None
 
 
 def test_subscribe_response_error_decode():
@@ -89,6 +92,44 @@ def test_subscribe_response_error_decode():
         )
     assert decoded.error is not None
     assert decoded.error.code == 3
+
+
+def test_subscribe_response_round_trips_false_sync_and_extensions():
+    extension = ext_pb.Extension(
+        registered_ext=ext_pb.RegisteredExtension(
+            id=ext_pb.EID_EXPERIMENTAL,
+            msg=b"sync-extension",
+        )
+    )
+    response = pb.SubscribeResponse(sync_response=False, extension=[extension])
+
+    decoded = SubscribeResponse.decode(response)
+
+    assert decoded.update is None
+    assert decoded.sync_response is False
+    assert decoded.extension == [extension]
+    assert decoded.encode() == response
+
+
+def test_subscribe_response_preserves_present_zero_code_error():
+    extension = ext_pb.Extension(
+        registered_ext=ext_pb.RegisteredExtension(
+            id=ext_pb.EID_EXPERIMENTAL,
+            msg=b"error-extension",
+        )
+    )
+    response = pb.SubscribeResponse(
+        error=pb.Error(message="informational"), extension=[extension]
+    )
+
+    with pytest.warns(DeprecationWarning):
+        decoded = SubscribeResponse.decode(response)
+
+    assert decoded.error is not None
+    assert decoded.error.code == 0
+    assert decoded.error.message == "informational"
+    assert decoded.extension == [extension]
+    assert decoded.encode() == response
 
 
 # ---------------------------------------------------------------------------

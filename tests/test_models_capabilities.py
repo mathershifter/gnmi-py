@@ -649,6 +649,14 @@ supported_encodings = b"""[
 def test_capabilities_response():
     models = json.loads(supported_models)
     encodings = json.loads(supported_encodings)
+    from gnmi.protos import gnmi_ext_pb2 as ext_pb
+
+    extension = ext_pb.Extension(
+        registered_ext=ext_pb.RegisteredExtension(
+            id=ext_pb.EID_EXPERIMENTAL,
+            msg=b"capability-extension",
+        )
+    )
     tests = [
         (
             CapabilityResponse(
@@ -662,6 +670,7 @@ def test_capabilities_response():
                     for m in models
                 ],
                 supported_encodings=[Encoding[e] for e in encodings],
+                extensions=[extension],
             ),
             pb.CapabilityResponse(
                 gNMI_version="0.7.0",
@@ -674,6 +683,7 @@ def test_capabilities_response():
                     for m in models
                 ],
                 supported_encodings=[get_gnmi_constant(e) for e in encodings],
+                extension=[extension],
             ),
         )
     ]
@@ -681,3 +691,4 @@ def test_capabilities_response():
     for test in tests:
         have, want = test
         assert have.encode() == want
+        assert type(have).decode(want).encode() == want

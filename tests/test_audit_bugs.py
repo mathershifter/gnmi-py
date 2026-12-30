@@ -173,30 +173,16 @@ def test_subscribe_propagates_deadline_exceeded():
 
 
 # ---------------------------------------------------------------------------
-# Critical bug #8 — oneof() rejects legitimate `False`
+# SubscribeResponse oneof — preserve an explicitly selected false sync flag
 # ---------------------------------------------------------------------------
 
 
-# @pytest.mark.xfail(
-#     strict=True,
-#     reason="oneof() (util.py:86) uses `is not None`, so `False` is counted "
-#     "as set. A SubscribeResponse with update + default sync_response=False "
-#     "fails to encode.",
-# )
-def test_oneof_treats_false_as_unset():
-    # We expect oneof to either skip False (treating it like "not set" for
-    # proto-bool fields) or to have an explicit bool-aware contract. Today
-    # it counts False as set, breaking SubscribeResponse.encode when both
-    # `update` and the default `sync_response=False` are present.
-    from gnmi.models.notification import Notification
+def test_subscribe_response_preserves_explicit_false_sync_response():
     from gnmi.models.subscribe import SubscribeResponse
 
-    resp = SubscribeResponse(
-        update=Notification(timestamp=0, updates=[], deletes=[]),
-        sync_response=False,
-    )
-    # Should not raise.
-    resp.encode()
+    encoded = SubscribeResponse(sync_response=False).encode()
+    assert encoded.WhichOneof("response") == "sync_response"
+    assert encoded.sync_response is False
 
 
 # ---------------------------------------------------------------------------

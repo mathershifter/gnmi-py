@@ -90,10 +90,10 @@ class SetResponse(BaseModel[pb.SetResponse]):
         pfx = None
         msg = None
         rsps = []
-        if self.prefix:
+        if self.prefix is not None:
             pfx = self.prefix.encode()
 
-        if self.message:
+        if self.message is not None:
             msg = self.message.encode()
 
         if self.responses:
@@ -109,15 +109,10 @@ class SetResponse(BaseModel[pb.SetResponse]):
 
     @classmethod
     def decode(cls, v: pb.SetResponse) -> "SetResponse":
-        msg = None
-
-        if v.message.code != 0:
-            msg = Error.decode(v.message)
-
         return cls(
-            prefix=Path.decode(v.prefix),
+            prefix=Path.decode(v.prefix) if v.HasField("prefix") else None,
             responses=[UpdateResult.decode(u) for u in v.response],
-            message=msg,
+            message=Error.decode(v.message) if v.HasField("message") else None,
             timestamp=v.timestamp,
             extensions=list(v.extension),
         )

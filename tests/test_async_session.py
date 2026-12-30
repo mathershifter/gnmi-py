@@ -19,6 +19,10 @@ import pytest
 from gnmi import async_session as async_mod
 from gnmi.async_session import AsyncSession
 from gnmi.async_session import TLSConfig as AsyncTLSConfig
+from gnmi.models.encoding import Encoding
+from gnmi.models.model_data import ModelData
+from gnmi.protos import gnmi_ext_pb2 as ext_pb
+from gnmi.protos import gnmi_pb2 as pb
 from tests.conftest import STUB_GNMI_VERSION, STUB_HOSTNAME
 
 
@@ -54,6 +58,33 @@ async def test_async_get_echoes_paths(stub_server):
     upd = resp.notifications[0].updates[0]
     assert str(upd.path) == "/system/config/hostname"
     assert upd.value.value == STUB_HOSTNAME
+
+
+async def test_async_get_forwards_encoding_models_and_extensions(stub_server):
+    sess = AsyncSession(stub_server.target, insecure=True)
+    model = ModelData(
+        name="openconfig-system", organization="OpenConfig", version="1.0.0"
+    )
+    extension = ext_pb.Extension(
+        registered_ext=ext_pb.RegisteredExtension(
+            id=ext_pb.EID_EXPERIMENTAL,
+            msg=b"async-session-extension",
+        )
+    )
+    try:
+        await sess.get(
+            ["/system/state/hostname"],
+            encoding=Encoding.JSON_IETF,
+            models=[model],
+            extensions=[extension],
+        )
+    finally:
+        await sess._channel.close(None)
+
+    request = stub_server.servicer.last_get_request
+    assert request.encoding == pb.JSON_IETF
+    assert list(request.use_models) == [model.encode()]
+    assert list(request.extension) == [extension]
 
 
 async def test_async_set_round_trips_all_ops(stub_server):
@@ -100,6 +131,7 @@ async def test_async_subscribe_streams_then_sync(stub_server):
             if resp.sync_response:
                 saw_sync = True
                 break
+            assert resp.update is not None
             for upd in resp.update.updates:
                 seen.append(str(upd.path))
 

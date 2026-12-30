@@ -264,6 +264,8 @@ class Session:
 
             In [60]: try:
                 ...:     for resp in responses:
+                ...:         if resp.update is None:
+                ...:             continue
                 ...:         prefix = resp.update.prefix
                 ...:         for update in resp.update.updates:
                 ...:             path = prefix + update.path
