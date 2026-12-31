@@ -6,7 +6,6 @@ from gnmi.models.notification import Notification
 from gnmi.models.subscription_list import SubscriptionList
 from gnmi.protos import gnmi_ext_pb2 as ext_pb2
 from gnmi.protos import gnmi_pb2 as pb
-from gnmi.util import oneof
 
 
 @dataclass
@@ -30,11 +29,12 @@ class SubscribeRequest(BaseModel[pb.SubscribeRequest]):
         sub = None
         poll = None
 
-        idx = oneof(self.subscribe, self.poll)
+        if self.subscribe and self.poll:
+            raise ValueError("refusing to set both subscribe and poll")
 
-        if self.subscribe and idx == 0:
+        if self.subscribe:
             sub = self.subscribe.encode()
-        elif self.poll and idx == 1:
+        elif self.poll:
             poll = self.poll.encode()
         else:
             raise ValueError("no paths requested for subscribe or poll ")
@@ -49,7 +49,7 @@ class SubscribeRequest(BaseModel[pb.SubscribeRequest]):
     def decode(cls, v: pb.SubscribeRequest) -> "SubscribeRequest":
         if v.HasField(
             "subscribe"
-        ):  # protobuf returns default-constructed sub-messages for unset oneof fields, so check presence first
+        ):  # Protobuf returns default sub-messages for unset fields, so check presence first.
             subscribe = SubscriptionList.decode(v.subscribe)
         else:
             subscribe = None
@@ -88,10 +88,9 @@ class SubscribeResponse(BaseModel[pb.SubscribeResponse]):
 
     @classmethod
     def decode(cls, v: pb.SubscribeResponse) -> "SubscribeResponse":
-        variant = v.WhichOneof("response")
         return cls(
-            update=Notification.decode(v.update) if variant == "update" else None,
-            sync_response=v.sync_response if variant == "sync_response" else None,
-            error=Error.decode(v.error) if variant == "error" else None,
+            update=Notification.decode(v.update) if v.HasField("update") else None,
+            sync_response=v.sync_response if v.HasField("sync_response") else None,
+            error=Error.decode(v.error) if v.HasField("error") else None,
             extension=list(v.extension),
         )

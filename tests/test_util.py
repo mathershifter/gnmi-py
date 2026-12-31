@@ -1,6 +1,6 @@
 import pytest
 
-from gnmi.util import escape_string, oneof, parse_duration
+from gnmi.util import escape_string, parse_duration
 
 
 def test_parse_duration():
@@ -44,11 +44,6 @@ def test_escape_string_supports_multi_char_escape_set():
     # The `escape` arg is treated as a set of characters (every char in
     # the string is added to the metachar list).
     assert escape_string("a]b/c", "]/") == "a\\]b\\/c"
-
-
-# ---------------------------------------------------------------------------
-# oneof error paths (AUDIT.md Testing #6)
-# ---------------------------------------------------------------------------
 
 
 # ---------------------------------------------------------------------------
@@ -149,24 +144,3 @@ def test_subscription_list_mode_from_str_invalid_raises():
 
     with pytest.raises(ValueError):
         SubscriptionListMode.from_str("bogus")
-
-
-# ---------------------------------------------------------------------------
-# oneof error paths (AUDIT.md Testing #6)
-# ---------------------------------------------------------------------------
-
-
-def test_oneof_zero_set_raises():
-    with pytest.raises(ValueError):
-        oneof(None, None)
-
-
-def test_oneof_multiple_set_raises():
-    with pytest.raises(ValueError):
-        oneof("a", "b")
-
-
-def test_oneof_single_set_returns_index():
-    assert oneof("only", None, None) == 0
-    assert oneof(None, "only", None) == 1
-    assert oneof(None, None, "only") == 2

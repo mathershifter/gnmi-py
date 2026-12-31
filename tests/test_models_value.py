@@ -314,7 +314,7 @@ def test_value_encode_decode_round_trip_float():
 def test_value_encode_decode_round_trip_json():
     v = Value({"key": "val"}, ValueType.JSON_VAL)
     encoded = v.encode()
-    assert encoded.WhichOneof("value") == "json_val"
+    assert encoded.HasField("json_val")
     assert encoded.json_val == b'{"key": "val"}'
 
     decoded = Value.decode(encoded)
@@ -325,7 +325,7 @@ def test_value_encode_decode_round_trip_json():
 def test_value_encode_decode_round_trip_json_ietf():
     v = Value({"a": 1}, ValueType.JSON_IETF_VAL)
     encoded = v.encode()
-    assert encoded.WhichOneof("value") == "json_ietf_val"
+    assert encoded.HasField("json_ietf_val")
     assert encoded.json_ietf_val == b'{"a": 1}'
 
     decoded = Value.decode(encoded)

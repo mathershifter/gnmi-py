@@ -29,21 +29,14 @@ def test_subscribe_request_poll_round_trip():
     assert decoded.poll is not None
 
 
-# @pytest.mark.xfail(
-#     strict=True,
-#     reason="SubscribeRequest.decode reads v.subscribe and v.poll unconditionally; "
-#     "protobuf returns default-constructed sub-messages for unset oneof fields, "
-#     "so the unset side ends up populated. Should use v.HasField()/WhichOneof().",
-# )
-def test_subscribe_request_decode_distinguishes_unset_oneof():
+def test_subscribe_request_decode_distinguishes_unset_fields():
     pb_only_poll = SubscribeRequest(poll=Poll()).encode()
     decoded = SubscribeRequest.decode(pb_only_poll)
     assert decoded.subscribe is None
 
 
 def test_subscribe_request_rejects_both_subscribe_and_poll():
-    # The wire format is a oneof — setting both is illegal. encode() must
-    # surface that rather than silently dropping one.
+    # The protobuf request allows only one field here; reject both explicitly.
     req = SubscribeRequest(
         subscribe=SubscriptionList(subscriptions=[Subscription(path="/a")]),
         poll=Poll(),
@@ -101,7 +94,9 @@ def test_subscribe_response_encodes_update_variant():
 
     encoded = response.encode()
 
-    assert encoded.WhichOneof("response") == "update"
+    assert encoded.HasField("update")
+    assert not encoded.HasField("sync_response")
+    assert not encoded.HasField("error")
     assert encoded.update.timestamp == 1234
 
 

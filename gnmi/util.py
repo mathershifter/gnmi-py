@@ -57,10 +57,6 @@ def parse_duration(duration: str) -> int:
         if m.start() != pos:
             raise ValueError(f"Invalid duration: {duration!r}")
         unit = m.group(2) or "ms"
-        # finditer with the optional unit can return zero-width matches —
-        # guard against them by requiring forward progress.
-        if m.end() == pos:
-            raise ValueError(f"Invalid duration: {duration!r}")
         total += int(m.group(1)) * _DURATION_MULTIPLIERS[unit]
         pos = m.end()
         saw_chunk = True
@@ -88,19 +84,3 @@ def escape_string(string: str, escape: str) -> str:
 
 def datetime_from_int64(timestamp: int) -> datetime.datetime:
     return datetime.datetime.fromtimestamp(timestamp // 1000000000)
-
-
-def oneof(*args) -> int:
-    the = []
-
-    for i, item in enumerate(args):
-        if item:
-            the.append(i)
-
-    if len(the) > 1:
-        raise ValueError(f"There can only be one; you have {len(the)}")
-
-    if len(the) == 0:
-        raise ValueError("There must be one and only be one; you have none")
-
-    return the[0]
