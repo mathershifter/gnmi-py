@@ -4,7 +4,7 @@
 
 - **Check and scope:** CI measures `gnmi` with pytest-cov and enforces at least 90% line coverage. `.coveragerc` omits only generated protobuf and gRPC modules matching `gnmi/protos/*_pb2.py` and `gnmi/protos/*_pb2_grpc.py`; application modules are all included.
 - **Why the generated files are omitted:** They contain code emitted by protoc, including descriptor setup branches that do not run with the active protobuf runtime and RPC stubs for unused services. Line coverage of those generated implementation details does not measure the maintained client logic.
-- **Risk and compensating checks:** The raw full-package report, with generated files included, measured 89.14% on Python 3.12 (334 passed, 3 skipped). Of 225 uncovered statements, 223 are in generated files; application modules have two defensive branches that are unreachable with valid inputs. RPC, message encoding, and decoding behavior is exercised through the client tests and an in-process gNMI server. No application code is excluded.
+- **Risk and compensating checks:** The raw full-package report, with generated files included, measured 89.16% on Python 3.12 (330 passed, 3 skipped). All 223 uncovered statements are in generated files. RPC, message encoding, and decoding behavior is exercised through the client tests and an in-process gNMI server. No application code is excluded.
 - **Owner and review condition:** Project maintainer. Reassess the omission if generated modules gain maintained handwritten code or if the project adopts coverage tooling that can measure generated outputs meaningfully.
 
 ## Descriptor field defaults and Ruff RUF009

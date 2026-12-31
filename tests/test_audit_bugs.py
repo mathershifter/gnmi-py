@@ -26,7 +26,7 @@ from gnmi.models.subscription import Subscription
 from gnmi.models.subscription_list import SubscriptionList
 from gnmi.models.update import update_list_factory
 from gnmi.models.value import Value, ValueType
-from gnmi.util import escape_string, oneof, parse_duration
+from gnmi.util import escape_string, parse_duration
 
 # ---------------------------------------------------------------------------
 # get_server_cert=True contract — early TLS-validation handshake
@@ -175,7 +175,7 @@ def test_subscribe_propagates_deadline_exceeded():
 
 
 # ---------------------------------------------------------------------------
-# SubscribeResponse oneof — preserve an explicitly selected false sync flag
+# SubscribeResponse field presence preserves an explicitly selected false sync flag
 # ---------------------------------------------------------------------------
 
 
@@ -183,7 +183,7 @@ def test_subscribe_response_preserves_explicit_false_sync_response():
     from gnmi.models.subscribe import SubscribeResponse
 
     encoded = SubscribeResponse(sync_response=False).encode()
-    assert encoded.WhichOneof("response") == "sync_response"
+    assert encoded.HasField("sync_response")
     assert encoded.sync_response is False
 
 
@@ -383,9 +383,3 @@ def test_escape_string_escapes_target_and_backslash():
     assert escape_string("plain", "/") == "plain"
     assert escape_string("a/b", "/") == "a\\/b"
     assert escape_string("a\\b", "/") == "a\\\\b"
-
-
-def test_oneof_baseline_still_works():
-    # Sanity guard so we notice if the oneof contract changes more broadly.
-    assert oneof("only", None, None) == 0
-    assert oneof(None, "only", None) == 1

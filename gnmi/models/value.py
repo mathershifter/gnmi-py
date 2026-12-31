@@ -147,7 +147,7 @@ class Value[T](BaseModel[pb.TypedValue]):
     """A typed gNMI leaf value.
 
     Wraps a Python payload (``val``) with an explicit ``val_type``
-    (:class:`ValueType`) so encoding picks the right oneof field on
+    (:class:`ValueType`) so encoding picks the corresponding field on
     ``pb.TypedValue``. Prefer constructing via tuple literals
     ``("v", ValueType.STRING_VAL)`` or :func:`value_factory`, which
     infers the type from the payload.
