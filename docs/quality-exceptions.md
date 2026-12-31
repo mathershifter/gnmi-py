@@ -14,9 +14,9 @@
 - **Risk and compensating checks:** The lint rule cannot distinguish these intentional descriptors from mutable dataclass defaults. Descriptor and model tests verify conversion and round-trip behavior; other RUF009 findings remain enabled.
 - **Owner and removal condition:** Project maintainer. Remove the suppressions if descriptor-backed fields are replaced by standard dataclass fields or if Ruff gains a descriptor-aware alternative.
 
-## Decimal64 value error and Ruff TRY004
+## Accepted Decimal64 value-domain exception (Ruff TRY004)
 
-- **Check and scope:** `TRY004` is suppressed only on `Decimal64.exponent` in `gnmi/models/value.py`.
-- **Why the suppression is required:** A non-finite Decimal has an unsupported exponent value; `ValueError` describes that invalid value. It is not an input type error.
-- **Risk and compensating checks:** Ruff cannot infer the distinction from the `Decimal` exponent check. Decimal value tests and the full test suite cover the supported conversion behavior.
-- **Owner and removal condition:** Project maintainer. Remove the suppression if the validation is expressed in a way Ruff recognizes or the exception contract changes.
+- **Status and scope:** This is an accepted, narrow `TRY004` suppression on the `ValueError` raised for non-finite values in `Decimal64.exponent` in `gnmi/models/value.py`; it is not an open quality gap.
+- **Why it is appropriate:** A non-finite `Decimal` has a special, non-integer exponent. `ValueError` describes a valid input value that `Decimal64` cannot represent.
+- **Risk and compensating checks:** Ruff cannot infer this value-domain constraint from the exponent check. Decimal value tests cover NaN and infinity for `digits`, `precision`, and `exponent`.
+- **Owner and review condition:** Project maintainer. Keep the suppression while non-finite values remain outside the `Decimal64` contract; reconsider it if Ruff recognizes this distinction or the contract changes.
