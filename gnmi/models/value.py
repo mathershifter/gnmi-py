@@ -62,7 +62,7 @@ class Decimal64(BaseModel[pb.Decimal64]):
             # The Decimal exponent is a value constraint, not an input type error.
             raise ValueError("not handling 'inf' or 'nan' exponents")  # noqa: TRY004
 
-        return int(self.dec.as_tuple().exponent)
+        return exp
 
     def __float__(self) -> float:
         return float(self.dec)
