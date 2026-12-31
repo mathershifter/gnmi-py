@@ -20,9 +20,28 @@ Developers (this repo uses [`uv`](https://docs.astral.sh/uv/)):
 ```bash
 git clone https://github.com/mathershifter/gnmi-py.git
 cd gnmi-py
-uv sync
-uv run pytest
+uv sync --locked --group dev --all-extras
+make test
 ```
+
+The Makefile provides the same checks used by CI:
+
+```bash
+make test          # pytest with coverage
+make lint          # Ruff lint
+make format-check  # Ruff format check
+make mypy          # static type check
+make docs          # build Sphinx docs with warnings treated as errors
+make build         # build and verify the package
+make check         # run all checks above
+make deps-upgrade  # upgrade all dependencies and sync the dev environment
+make deps-upgrade PACKAGE=grpcio  # upgrade one dependency
+```
+
+For a release version change, run `make bump` for a patch, or use
+`make bump PART=minor` or `make bump PART=major`, on a PR branch. This updates
+`pyproject.toml` and `uv.lock`; commit and merge them through a pull request,
+then tag the merged commit to start the release workflow.
 
 ## CLI
 
