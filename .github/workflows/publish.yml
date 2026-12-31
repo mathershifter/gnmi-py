@@ -26,13 +26,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
-      - run: uv sync --locked --group test --all-extras
-      - run: uv run --locked --group test ruff check .
-      - run: uv run --locked --group test ruff format --check .
-      - run: >-
-          uv run --locked --group test pytest --cov=gnmi
-          --cov-report=term-missing --cov-report=xml
-          --cov-fail-under=90 tests/
+      - run: make lint
+      - run: make format-check
+      - run: make test
 
   docs:
     runs-on: ubuntu-latest
@@ -42,9 +38,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: uv sync --locked --group dev --all-extras
-      - run: uv run --locked --group dev mypy .
-      - run: uv run --locked --group dev sphinx-build -W -b html docs docs/_build/html
+      - run: make mypy
+      - run: make docs
 
   build:
     needs: [test, docs]
@@ -71,13 +66,7 @@ jobs:
             echo "Tag version $tag_version does not match project version $project_version" >&2
             exit 1
           fi
-      - run: uv build
-      - run: uvx --from twine twine check dist/*
-      - name: Verify built wheel installs cleanly
-        run: |
-          uv venv /tmp/gnmi-install-check
-          uv pip install --python /tmp/gnmi-install-check/bin/python dist/*.whl
-          /tmp/gnmi-install-check/bin/python -c "import gnmi; print(gnmi.__version__)"
+      - run: make build
       - uses: actions/upload-artifact@v7
         with:
           name: python-package-distributions
